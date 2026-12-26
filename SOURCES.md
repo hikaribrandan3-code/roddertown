@@ -1,6 +1,6 @@
 # Roddertown V2 • Photography and sources
 
-The photography illustrates the themes and comes from other locations. The Roddertown badge is from the supplied screenshot. The storefront guide is an original CSS schematic. Videos are official Instagram embeds. User-selected covers last for the open session.
+The photography illustrates the themes and comes from other locations, except for the film loops below. The Roddertown badge is from the supplied screenshot. The storefront guide is an original CSS schematic. Videos are official Instagram embeds. User-selected covers last for the open session.
 
 [Unsplash license](https://unsplash.com/license) · [Pexels license](https://www.pexels.com/license/)
 
@@ -36,3 +36,10 @@ The photography illustrates the themes and comes from other locations. The Rodde
 - [Google Maps](https://www.google.com/maps/search/Roddertown+Balneario+Camboriu) rating and hours snapshot from December 25, 2026.
 - [Music](https://www.instagram.com/roddertown/reel/DhSBfVsgCwS/) and [holiday schedule](https://www.instagram.com/roddertown/reel/DhNtsOzRI7r/) are dated snapshots.
 - [Directory research](https://universoretro.com.br/roddertown-visitamos-o-complexo-inspirado-nos-anos-1950-em-balneario-camboriu-sc/) supplemented by individual sources linked in each business panel. Partial selections and third-party menus require merchant verification.
+
+## Film loops and Record Club
+
+- `film/*.mp4`, their posters and the `film/cover-*.webp` sleeves are Hikari's own footage, filmed at Roddertown in December 2026. Sound and location data are removed and the Beetle's number plate is blurred. Get the venue's written approval before commercial use.
+- Live shows, times and home cities come from the [official lineup](https://www.instagram.com/roddertown/reel/DhSBfVsgCwS/), rechecked 26 December 2026. The venue publishes no genre or end time, so neither is stated. "Rodders on show" comes from [this post](https://www.instagram.com/roddertown/p/DhOkIQWm_hy/).
+- Sleeves are concept art, not band artwork. Venue reels are official embeds and are not rehosted.
+- To add a show, add one line to `records` in `club.js`.

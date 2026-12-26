@@ -1,0 +1,80 @@
+/* Hero film */
+.cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.night .cover video,.own-cover .cover video{display:none}
+
+/* Film strip */
+#street{background:#fbf3df;padding-block:3.3vw}
+#street h2{font-size:4.65vw;line-height:1.06;margin:12px 0 24px}
+.film-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.film-strip figure,.garage-photo{margin:0}
+.film-strip figure{position:relative;aspect-ratio:3/4;overflow:hidden;background:#191816}
+.loop{display:block;width:100%;height:100%;object-fit:cover}
+.film-strip figcaption{position:absolute;inset:auto 0 0;padding:44px 14px 14px;color:#fff6e4;font:700 14px/1.3 DM;background:linear-gradient(transparent,#0b0907d9)}
+.film-toggle{min-height:44px}
+
+/* Record club */
+#events.club{display:block;background:#efe2be;color:#191816;padding:4.5vw var(--edge) 4vw;border-top:14px solid;border-image:repeating-linear-gradient(90deg,#191816 0 14px,#fff6e4 14px 28px) 14}
+.club .eyebrow{color:#a5281b}
+.club-head{display:grid;grid-template-columns:1fr minmax(240px,32ch);align-items:end;gap:20px 5vw}
+.club-head h2{font-size:clamp(36px,5vw,96px);line-height:1.04;margin:12px 0 0}
+.club-tabs{display:flex;gap:10px;margin:28px 0 24px}
+.club-tabs button{min-height:46px;padding:10px 22px;border:1px solid #191816;border-radius:50px}
+.club-tabs [aria-pressed=true]{background:#191816;color:#fff6e4}
+.feature{overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4vw;align-items:center;background:#191816;color:#fff6e4;padding:3vw;border-radius:6px;box-shadow:0 0 0 1px #6d6a63,0 0 0 5px #d9d6cd,0 0 0 6px #8d8a82}
+.platter{position:relative;padding-right:34%}
+.platter .sleeve{box-shadow:10px 0 26px #000a}
+.disc{position:absolute;right:0;top:3%;height:94%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 6%,#fff3 10%,#fff0 15% 53%,#fff3 59%,#fff0 65%),repeating-radial-gradient(circle,#0c0c0b 0 2px,#262522 3px 4px);animation:spin 9s linear infinite}
+.disc:before{content:'';position:absolute;inset:33%;border-radius:50%;background:var(--ink)}
+.disc:after{content:'RODDERTOWN';position:absolute;left:0;right:0;top:39.5%;text-align:center;font:400 clamp(7px,.72vw,13px) Anton;color:#fff6e4;letter-spacing:.06em}
+.disc b{position:absolute;inset:48.6%;border-radius:50%;background:#efe2be}
+@keyframes spin{to{transform:rotate(1turn)}}
+.ink-red{--ink:#b3261c}.ink-coal{--ink:#8a5a16}.ink-blue{--ink:#1f4c66}.ink-cream{--ink:#2c6b3a}
+.sleeve{position:relative;display:block;aspect-ratio:1;overflow:hidden;container-type:inline-size;background:var(--ink);color:#fff6e4;border-radius:2px;text-align:left}
+.sleeve img{position:absolute;inset:auto 0 0;width:100%;height:64%;object-fit:cover;object-position:center 40%}
+.sleeve .burst{position:absolute;inset:0 0 64%;background:repeating-conic-gradient(from 0deg at 50% 100%,#fff1 0 7deg,#0000 7deg 14deg)}
+.sleeve:after{content:'';position:absolute;inset:auto 0 62%;height:4.5cqw;background:conic-gradient(#191816 25%,#fff6e4 0 50%,#191816 0 75%,#fff6e4 0) 0 0/4.5cqw 4.5cqw}
+.sleeve-top{position:absolute;left:5cqw;right:5cqw;top:4.2cqw;font:700 3.6cqw/1 DM;display:flex;justify-content:space-between}
+.sleeve-top b{color:#ffcc28}
+.sleeve-name{position:absolute;left:5cqw;right:5cqw;top:9cqw;height:22cqw;display:flex;align-items:center;font:400 11.6cqw/1.02 Anton;text-transform:uppercase}
+.liner small{color:#ffcc28}
+.liner h3{font-size:clamp(34px,3.7vw,72px);line-height:1.06;margin:10px 0 4px}
+.liner-from{opacity:.8}
+.liner dl{margin:22px 0}
+.liner dl div{display:grid;grid-template-columns:6.5em 1fr;gap:12px;padding:11px 0;border-top:1px solid #fff3}
+.liner dt{color:#d9c9a4}.liner dd{margin:0;font-weight:700}
+.liner-actions{display:flex;flex-wrap:wrap;gap:12px}
+.liner-actions>*{min-height:48px}
+.club .liner .cta{margin:0}
+.liner .outline:hover{color:#ffcc28}
+#crate{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:34px}
+.record{display:block;width:100%;text-align:left}
+.record .sleeve{transition:transform .25s;box-shadow:0 5px 14px #19181640}
+.record:hover .sleeve{transform:translateY(-5px)}
+.record[aria-pressed=true] .sleeve{outline:4px solid #b3261c;outline-offset:3px}
+.record-meta{display:block;padding:14px 0 0}
+.record-meta strong{display:block;font-size:17px;line-height:1.25}
+.record-meta span{display:block;font-weight:400;font-size:15px;margin-top:3px}
+.club-empty{background:#191816;color:#fff6e4;padding:36px;border-radius:6px}
+.club-empty h3{margin-top:0}.club-empty p{margin-bottom:16px}
+.reels{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1050px){
+ #street{padding-block:38px 30px}
+ #street h2{font-size:clamp(35px,9vw,60px);margin-bottom:12px}
+ .film-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px calc(var(--edge)*-1) 0;padding:0 var(--edge) 10px;scroll-padding-left:var(--edge)}
+ .film-strip figure{flex:0 0 min(62vw,300px);scroll-snap-align:start}
+ #events.club{padding:36px var(--edge) 30px}
+ .club-head{grid-template-columns:1fr}
+ .club-head h2{font-size:clamp(35px,9.4vw,64px)}
+ .club-tabs{margin:20px 0;gap:8px}
+ .club-tabs button{padding:10px 16px;font-size:14px}
+}
+@media(max-width:700px){
+ .feature{grid-template-columns:1fr;padding:18px;gap:20px}
+ .liner h3{font-size:36px}
+ .liner dl{margin:16px 0}
+ .liner-actions>*{flex:1 1 auto;justify-content:center}
+ #crate{grid-template-columns:1fr 1fr;gap:22px 14px;margin-top:26px}
+ .record-meta{padding-top:11px}.record-meta strong{font-size:15px}.record-meta span{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.record:hover .sleeve{transform:none}}
+.garage-photo .loop{aspect-ratio:1.4;object-position:center 62%;border-radius:18px}

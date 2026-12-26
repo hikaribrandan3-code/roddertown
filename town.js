@@ -23,7 +23,8 @@ const logo='<a href="#home"><img class="logo" src="logo.png" alt="Roddertown"></
 const heading=(small,big)=>`<div><small class="eyebrow">${t(small)}</small><h2>${t(big)}</h2></div>`
 const photo = (id,alt)=>`<img loading="lazy" src="${src(id)}" alt="${t(alt)}">`
 const reels=[
- ['Dgvs7cztAsz','Classic cars|Carros clássicos','b4'],
+ ['Dgvs7cztAsz','Good times in town|Bons momentos na vila','film/terrace'],
+ ['DhT2Pc7SK3y','Food & wine|Comida e vinho','a1'],
  ['DhLAyiwBmqV','Night parade|Desfile à noite','b3'],
  ['DhVQP5RhsZV','Christmas in town|Natal na vila','a0']
 ]
@@ -56,7 +57,7 @@ function render(){
  <button id="menu" aria-label="Menu" aria-expanded="false" onclick="menu()">☰</button></aside>`
  $('main').innerHTML=`
  <section id="home">
- <div class="cover"></div>
+ <div class="cover">${loop(matchMedia("(max-width:700px)").matches?"street":"street-wide","The main street of Roddertown|A rua principal do Roddertown")}</div>
  <div class="intro"><div class="place">${icon('pin')} Balneário Camboriú • ${t('Brazil|Brasil')}</div>
  <h1><em>${t('Welcome to|Boas-vindas a')}</em>RODDERTOWN</h1>
  <p>${t('Classic cars, live music and a taste of 1950s America on the coast of Brazil.|Carros clássicos, música ao vivo e um gostinho dos anos 50 no litoral catarinense.')}</p>
@@ -64,6 +65,7 @@ function render(){
  <div class="baseline"><div class="mode"><button onclick="light(false)">☀ ${t('Day|Dia')}</button><button onclick="light(true)">☾ ${t('Night|Noite')}</button></div><small class="credit"></small></div>
  </section>
  <div class="quick"><a href="#reviews"><b>★</b> ${t('4.6 • 538 Google reviews|4,6 • 538 avaliações Google')}</a><a href="#visit">◷ &nbsp; ${t('Hours & holidays|Horários e feriados')}</a><a href="${route}" target="_blank" rel="noopener">${icon('pin')} ${t('Directions|Como chegar')} ↗</a><button onclick="guide()">✦ ${t('Ask Rusty|Pergunte ao Rusty')}</button></div>
+ ${filmStrip()}
  <section id="explore" class="pad">
  <div class="row between">${heading('Vila Real • SC','Explore the town|Explore a vila')}<button class="outline" onclick="myStops()">${icon('star')}${t('My stops|Minhas paradas')} <span class="total"></span></button></div>
  <div class="map-layout"><div class="townWindow"><div class="street miniature-map"><img src="map.webp" alt="${t('Illustrated town map with streets and storefronts|Mapa ilustrado da vila com ruas e fachadas')}"><div class="map-pins">${groups.map((g,i)=>`<button class="house map-pin h${i}" style="--x:${[10,28,41,91,35,66][i]}%;--y:${[45,34,31,43,76,45][i]}%" onclick="selectGroup(${i})" aria-label="${t(g)}" title="${t(g)}">${i+1}</button>`).join('')}</div></div><div class="map-credit">${t('AI concept illustration|Ilustração conceitual com IA')}</div></div><div id="map-details"></div></div>
@@ -72,10 +74,8 @@ function render(){
  <section id="directory" class="pad">
  <div class="row between">${heading('34 '+t('stops|paradas'),'Town directory|Guia da vila')}<label class="finder">⌕ <input type="search" placeholder="${t('Find a stop|Buscar parada')}" aria-label="${t('Find a stop|Buscar parada')}" oninput="focusStop=0;directory(this.value)"></label></div>
  <div class="tabs"></div><div id="listing"></div><p class="note">${t('Editorial photography illustrates each theme. See each business for its current selection.|Fotos ilustrativas por tema. Confira a seleção atual com cada estabelecimento.')}</p></section>
- <section id="garage" class="band"><div class="garage-copy">${heading('Custom culture|Cultura custom','Inside the garage|Dentro da garagem')}<p>${t('From Ed Roth’s purple Tweedy Pie replica to the handprints of the people who shaped custom culture.|Da réplica roxa do Tweedy Pie de Ed Roth às marcas das mãos de quem fez história na cultura custom.')}</p><button class="cta" onclick="detail(4,0)">Rat Fink Garage ↗</button></div><figure class="garage-photo">${photo("b5","Classic hot rod garage|Garagem de clássicos")}<figcaption>${t(art)}</figcaption></figure></section>
- <section id="events" class="pad"><div class="poster">${heading('December 2026|Dezembro 2026','Live in town|Ao vivo na vila')}
- ${['VIP Rock','Mystery Train','The Backroads Trio'].map((name,i)=>`<button class="gig" onclick="calendar(${i})"><strong>${i===2?27:26} ${t('DEC|DEZ')}</strong>${name}<span>${['16:00','19:30','17:00'][i]} ＋</span></button>`).join('')}
- <p class="note">${t('Select a show to add it to your calendar. Local time, subject to change.|Escolha um show para adicionar à agenda. Horários locais sujeitos a alteração.')}</p>${link(program,'Official lineup|Programação oficial')}</div><figure class="concert">${photo("b8","Live concert crowd|Público de show")}<figcaption>${t(art)}</figcaption></figure></section>
+ <section id="garage" class="band"><div class="garage-copy">${heading('Custom culture|Cultura custom','Inside the garage|Dentro da garagem')}<p>${t('From Ed Roth’s purple Tweedy Pie replica to the handprints of the people who shaped custom culture.|Da réplica roxa do Tweedy Pie de Ed Roth às marcas das mãos de quem fez história na cultura custom.')}</p><button class="cta" onclick="detail(4,0)">Rat Fink Garage ↗</button></div><figure class="garage-photo">${loop("firetruck","The Roddertown fire truck|O caminhão de bombeiros do Roddertown")}<figcaption>${t(filmCredit)}</figcaption></figure></section>
+ ${recordClub()}
  <section id="gallery" class="pad">${heading('Photography • Americana|Fotografia • Americana','Town in frames|Cenas da vila')}
  <div class="photo-grid">${['b4','b5','a5','b7','b15'].map((img,i)=>`<button onclick="galleryPhoto('${img}')">${photo(img,'Editorial photo|Foto ilustrativa')}<span>↗</span></button>`).join('')}</div>
  <p class="note">${t(art)} • Unsplash + Pexels</p>
@@ -87,7 +87,7 @@ function render(){
  $('footer').innerHTML=`<div class="row between"><strong>Balneário Camboriú • SC</strong>${link(ig,'@roddertown')}<a href="tel:+5547988439335">+55 47 98843-9335</a><a href="#home">↑ ${t('Back to top|Voltar ao topo')}</a></div><div class="row between"><small>${t(proposal)} • ${t('Illustrative photos|Fotos ilustrativas')} • Unsplash + Pexels</small><button onclick="$('#personal').click()">${t('Preview your own cover|Testar minha foto na capa')} ＋</button></div>`
  $('header').classList.remove('open')
  $('header nav').onclick=e=>{if(!e.target.closest('summary'))menu(false)}
- light(night);selectGroup(group);totals();scaleTown(0);syncHeader()
+ light(night);selectGroup(group);totals();scaleTown(0);syncHeader();drawClub();startFilm()
  const dock=$('#dock')||document.body.appendChild(document.createElement('div'))
  dock.id='dock'
  dock.innerHTML=`<a href="#home">⌂<span>Home</span></a><a href="games/">${icon('gamepad')}<span>${t('Games|Jogos')}</span></a><a href="#directory" onclick="selectGroup(0)">${icon('eat')}<span>${t('Eat|Comer')}</span></a><a href="#events">♫<span>${t('Events|Shows')}</span></a>`
@@ -108,8 +108,9 @@ window.addEventListener('scroll',syncHeader,{passive:true})
 function light(value){
  night=value
  document.body.classList.toggle('night',night)
- $('.cover').style.backgroundImage='url("'+(own[+night]||src(night?'b3':'b1'))+'")'
- $('.credit').textContent=t(proposal)+'  /  '+(own[+night]?t('Your photo|Sua foto'):t(art))
+ document.body.classList.toggle('own-cover',!!own[+night])
+ $('.cover').style.backgroundImage='url("'+(own[+night]||(night?src('b3'):matchMedia('(max-width:700px)').matches?'film/street.webp':'film/street-wide.webp'))+'")'
+ $('.credit').textContent=t(proposal)+'  /  '+(own[+night]?t('Your photo|Sua foto'):t(night?art:filmCredit))
  document.querySelectorAll('.mode button').forEach((b,i)=>b.setAttribute('aria-pressed',i===+night))
 }
 $('#personal').onchange=async e=>{
@@ -200,13 +201,5 @@ function itinerary(i){
  const plan=[[[5,1],[5,4],[2,0]],[[4,1],[4,0],[4,2],[3,3]],[[0,0],[1,3],[5,0]]][i]
  $('#answer').innerHTML='<h4>'+t('Suggested stops|Roteiro sugerido')+'</h4>'+plan.map(([g,n])=>`<button class="choice" onclick="detail(${g},${n})">${t(stops[g][n][0])} ↗</button>`).join('')+`<button class="cta" id="addPlan">${t('Save itinerary|Salvar roteiro')}</button>`
  $('#addPlan').onclick=()=>{plan.forEach(([g,n])=>saved.add(g+'-'+n));totals();directory($('.finder input').value);myStops()}
-}
-function calendar(i){
- const start=['20261226T190000Z','20261226T223000Z','20261227T200000Z'][i]
- const name=['VIP Rock','Mystery Train','The Backroads Trio'][i]
- const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Independent Concept//Roddertown//EN','BEGIN:VEVENT','UID:'+start+'@roddertown.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART:'+start,'SUMMARY:'+name+' • Roddertown','LOCATION:Rua Dom Afonso 430 - Balneário Camboriú','URL:'+program,'END:VEVENT','END:VCALENDAR',''].join('\r\n')
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([content],{type:'text/calendar'}))
- a.download=name+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 render()
