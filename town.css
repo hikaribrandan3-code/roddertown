@@ -533,3 +533,21 @@ figcaption,.map-photo-credit,.map-credit{display:block;font:700 10px/1.35 DM;let
  .hours-panel p:last-child{font-size:13px;margin-bottom:0}
  .photo-grid button,.reels button,.map-preview,.stop-image img,.garage-photo img,#events .concert img{border-radius:13px}
 }
+
+/* Games drop-down */
+.games{position:relative}
+.games summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font:700 clamp(14px,1vw,18px) DM;white-space:nowrap;transition:color .24s}
+.games summary::-webkit-details-marker{display:none}
+.games summary::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.games[open] summary::after{transform:translateY(1px) rotate(225deg)}
+.games summary:hover{color:var(--gold)}
+.games summary:focus-visible{outline:3px solid #26a4ea;outline-offset:3px}
+.games>div{position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-50%);width:max-content;min-width:250px;display:grid;padding:8px;background:#191816;color:#fbf3df;border:1px solid #ffffff1f;border-radius:18px;box-shadow:0 16px 36px #0008;z-index:6}
+header .games>div a{display:grid;gap:2px;justify-items:start;padding:11px 14px;border-radius:11px}
+.games>div a:hover,.games>div a:focus-visible{background:#ffffff17}
+.games small{font:500 12px DM;letter-spacing:0;text-transform:none;opacity:.68}
+@media(max-width:1050px){
+ .games summary{min-height:45px}
+ header.open nav{max-height:calc(100dvh - 140px);overflow-y:auto;overscroll-behavior:contain;align-content:start}
+ .games>div{position:static;transform:none;width:auto;min-width:0;box-shadow:none;background:#ffffff0d;margin-bottom:6px}
+}

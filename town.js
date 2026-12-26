@@ -50,6 +50,7 @@ function render(){
  <a href="#explore">Explore</a><a href="#directory" onclick="selectGroup(0)">${t('Food & drinks|Gastronomia')}</a>
  <a href="#garage">${t('Garage|Garagem')}</a><a href="#events">${t('Events|Eventos')}</a>
  <a href="#gallery">${t('Gallery|Galeria')}</a>
+ ${gamesMenu()}
  <button onclick="passport()">${t('Passport|Passaporte')} <span class="total"></span></button></nav>
  <aside><button id="lang" onclick="pt=!pt;render()">${icon('globe')} ${pt?'PT':'EN'} <span>${pt?'EN':'PT'}</span></button>
  <a class="visit" href="#visit">${icon('pin')} ${t('Visit|Visitar')}</a>
@@ -86,7 +87,7 @@ function render(){
  <section id="visit" class="pad">${heading('Vila Real • SC','Visit us|Visite a vila')}${visitor()}`
  $('footer').innerHTML=`<div class="row between"><strong>Balneário Camboriú • SC</strong>${link(ig,'@roddertown')}<a href="tel:+5547988439335">+55 47 98843-9335</a><a href="#home">↑ ${t('Back to top|Voltar ao topo')}</a></div><div class="row between"><small>${t(proposal)} • ${t('Illustrative photos|Fotos ilustrativas')} • Unsplash + Pexels</small><button onclick="$('#personal').click()">${t('Preview your own cover|Testar minha foto na capa')} ＋</button></div>`
  $('header').classList.remove('open')
- $('header nav').onclick=()=>menu(false)
+ $('header nav').onclick=e=>{if(!e.target.closest('summary'))menu(false)}
  light(night);selectGroup(group);totals();scaleTown(0);syncHeader()
  const dock=$('#dock')||document.body.appendChild(document.createElement('div'))
  dock.id='dock'
@@ -94,6 +95,15 @@ function render(){
  $('header .visit').onclick=()=>menu(false)
  $('header a').onclick=()=>menu(false)
 }
+function gamesMenu(){
+ return `<details class="games" ontoggle="if(this.open)this.lastElementChild.scrollIntoView({block:'nearest'})"><summary>${t('Games|Jogos')}</summary><div>
+<a href="games/grand-prix/"><strong>Grand Prix</strong><small>${t('Top-down race|Corrida vista de cima')}</small></a>
+<a href="games/land-water-sky/"><strong>${t('Land, Water, Sky|Terra, Água e Céu')}</strong><small>${t('3D: drive, float and fly|3D: corra, navegue e voe')}</small></a>
+<a href="games/"><strong>${t('QR codes|QR codes')}</strong><small>${t('Scan and play on a phone|Escaneie e jogue no celular')}</small></a>
+</div></details>`
+}
+document.addEventListener('click',e=>{const g=$('.games');if(g&&g.open&&!g.contains(e.target))g.open=false})
+document.addEventListener('keydown',e=>{const g=$('.games');if(e.key==='Escape'&&g&&g.open){g.open=false;g.querySelector('summary').focus()}})
 function syncHeader(){ $('header').classList.toggle('solid', scrollY>35) }
 window.addEventListener('scroll',syncHeader,{passive:true})
 function light(value){

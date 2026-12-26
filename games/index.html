@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roddertown games / Jogos</title>
+<link rel="icon" href="../logo.png">
+<style>
+@font-face{font-family:Anton;src:url(../1.ttf)}
+@font-face{font-family:DM;src:url(../2.ttf)}
+@font-face{font-family:DM;font-weight:bold;src:url(../5.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#191816;color:#fbf3df;font:16px/1.5 DM,system-ui,sans-serif;padding:24px 16px 48px}
+header,main,footer{max-width:980px;margin:0 auto}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,7vw,64px);margin:18px 0 6px}
+a{color:#ffcc28}
+.back{display:inline-block;font-weight:bold;text-decoration:none;padding:10px 0}
+main{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:26px}
+article{background:#fbf3df;color:#191816;border-radius:22px;overflow:hidden;text-align:center;padding-bottom:20px}
+article>img{display:block;width:100%;height:auto}
+h2{font-size:30px;margin:16px 14px 4px}
+article p{margin:0 18px}
+.play{display:inline-block;margin:14px 0;padding:13px 34px;border-radius:50px;background:#ffcc28;color:#191816;font-weight:bold;text-decoration:none}
+.qr{width:min(230px,70%);margin:4px auto 0}
+.qr svg{display:block;width:100%;height:auto;border-radius:12px}
+.url{font-size:13px;overflow-wrap:anywhere;margin-top:8px}
+footer{margin-top:28px;font-size:13px;opacity:.75;text-align:center}
+@media print{body{background:#fff;color:#000}.back,.play,footer a{display:none}article{border:2px solid #191816;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="../">&larr; Roddertown</a>
+<h1>Scan and play / Escaneie e jogue</h1>
+<p id="note">Point a phone camera at a code. / Aponte a câmera do celular para um código.</p>
+</header>
+<main>
+<article data-game="grand-prix/">
+<img src="img/grand-prix.webp" alt="Classic cars lined up outside a diner">
+<h2>Grand Prix</h2>
+<p>Top-down race, three laps.<br>Corrida vista de cima, três voltas.</p>
+<a class="play" href="grand-prix/">Play / Jogar</a>
+<div class="qr"></div><p class="url"></p>
+</article>
+<article data-game="land-water-sky/">
+<img src="img/land-water-sky.webp" alt="A classic car flying as a plane above a sunny coast">
+<h2>Land, Water, Sky</h2>
+<p>3D race: drive, float and fly.<br>Corrida 3D: corra, navegue e voe.</p>
+<a class="play" href="land-water-sky/">Play / Jogar</a>
+<div class="qr"></div><p class="url"></p>
+</article>
+</main>
+<footer>Independent concept. Not affiliated with Roddertown. / Proposta independente, sem vínculo com a Roddertown.</footer>
+<script type="module">
+import { qrSvg } from './qr.js';
+// the codes are drawn from wherever this page is hosted, so they never point at an old address
+const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.host);
+if (local) document.getElementById('note').textContent = 'The codes appear once this site is online. / Os códigos aparecem quando o site estiver no ar.';
+else for (const card of document.querySelectorAll('[data-game]')) { const url = new URL(card.dataset.game, new URL('./', location.href)).href; card.querySelector('.qr').innerHTML = qrSvg(url); card.querySelector('.url').textContent = url; }
+</script>
+</body>
+</html>
