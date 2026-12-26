@@ -1,5 +1,5 @@
 // Offline after the first visit: files are served from the cache first and refreshed in the background.
-const C = 'rgp-e48afe63'; const CORE = ['./', 'index.html', 'css/game.css', 'assets/track.json', 'assets/world/low.webp', 'assets/world/occ.json', 'assets/world/occ.webp', 'assets/fx.webp', 'assets/files.json'];
+const C = 'rgp-723c8422'; const CORE = ['./', 'index.html', 'css/game.css', 'assets/track.json', 'assets/world/low.webp', 'assets/world/occ.json', 'assets/world/occ.webp', 'assets/fx.webp', 'assets/files.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim()).then(rest)));
 // the rest of the game trickles in once the first race is ready to go

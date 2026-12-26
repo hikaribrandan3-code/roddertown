@@ -1,5 +1,5 @@
 // World renderer: streams the baked town tiles, then draws cars, props and effects in depth order.
-import { GL } from './gl.js'; import { FX, TINT } from './fx.js'; import { img, json } from './assets.js'; import { clamp, wrapA, TAU } from './track.js';
+import { GL } from './gl.js'; import { FX, TINT } from './fx.js'; import { img, json, drop } from './assets.js'; import { clamp, wrapA, TAU } from './track.js';
 const CELL = 192, CM = 160 / 26, DIRS = 32, TILE = 1024;
 const GLOWS = [ // neon that hums: x, y, z, size, colour
   [96, 42.5, 5.5, 13, 1, .62, .2], [69.5, 35.2, 4.8, 17, 1, .32, .22], [112, 40.8, 4.4, 8, .5, .7, 1], [135.6, 40.8, 4.1, 8, 1, .7, .3], [153, 42.3, 5, 15, 1, .72, .3], [111.5, 58.2, 11.3, 9, 1, .3, .25], [134, 57, 8, 9, 1, .4, .3], [94, 130.4, 7.5, 8, .4, 1, .9], [176, 111, 5.7, 14, 1, .4, .3], [147.3, 113, 7.4, 17, 1, .7, .25], [16.6, 101, 7.4, 17, 1, .7, .25], [79.5, 131.8, 5.2, 9, 1, .4, .3]];
@@ -13,18 +13,18 @@ export class Renderer {
   }
   sx(x) { return x * this.P; } sy(y, z = 0) { return (this.tr.H - y) * this.ky * this.P - z * this.kz * this.P; }
   async boot() {
-    const [low, fx, meta] = await Promise.all([img('world/low.webp'), img('fx.webp'), json('world/occ.json')]); this.low = this.gl.texture(low); this.fxT = this.gl.texture(fx, false); this.occMeta = meta;
-    this.occT = null; img('world/occ.webp').then(i => { this.occT = this.gl.texture(i); });
+    const [low, fx, meta] = await Promise.all([img('world/low.webp'), img('fx.webp'), json('world/occ.json')]); this.low = this.gl.texture(low); this.fxT = this.gl.texture(fx, false); drop('world/low.webp'); drop('fx.webp'); this.occMeta = meta;
+    this.occT = null; img('world/occ.webp').then(i => { drop('world/occ.webp'); this.occT = this.gl.texture(i); });
   }
   setQuality(q) { this.quality = q; this.fx.scale = q >= 1 ? 1 : q >= .7 ? .7 : .45; if (q < .5) { for (const [k, t] of this.tiles) if (t && t.t) this.gl.free(t); this.tiles.clear(); } }
-  async loadCar(id, ci, steer = false) { const k = `${id}:${ci}`; let s = this.sheets.get(k); if (!s) { s = {}; this.sheets.set(k, s); s.p = img(`cars/${id}_${ci}.webp`).then(i => { s.a = this.gl.texture(i); }, e => { this.sheets.delete(k); throw e; }); } if (steer && !s.q) s.q = img(`cars/${id}_${ci}_st.webp`).then(i => { s.b = this.gl.texture(i); }).catch(() => {}); await s.p; }
+  async loadCar(id, ci, steer = false) { const k = `${id}:${ci}`; let s = this.sheets.get(k); if (!s) { s = {}; this.sheets.set(k, s); s.p = img(`cars/${id}_${ci}.webp`).then(i => { drop(`cars/${id}_${ci}.webp`); s.a = this.gl.texture(i); }, e => { this.sheets.delete(k); throw e; }); } if (steer && !s.q) s.q = img(`cars/${id}_${ci}_st.webp`).then(i => { drop(`cars/${id}_${ci}_st.webp`); s.b = this.gl.texture(i); }).catch(() => {}); await s.p; }
   freeCars(keep) { for (const [k, s] of this.sheets) if (!keep.has(k) && s.a) { this.gl.free(s.a); this.gl.free(s.b); this.sheets.delete(k); } }
   /** stream full-resolution tiles near the camera, nearest first */
   stream(x0, y0, x1, y1) {
     if (this.quality < .5) return; const nx = Math.ceil(this.W / TILE), ny = Math.ceil(this.H / TILE); let busy = 0; for (const t of this.tiles.values()) if (t === 1) busy++;
     if (busy > 3) return; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let best = null, bd = 1e18;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (this.tiles.has(k)) continue; const d = (Math.max(0, Math.abs((i + .5) * TILE - cx) - TILE / 2)) ** 2 + (Math.max(0, Math.abs((j + .5) * TILE - cy) - TILE / 2)) ** 2; if (d < bd) { bd = d; best = [k, i, j]; } }
-    if (best) { const [k, i, j] = best, p = `world/t_${i}_${j}.webp`; this.tiles.set(k, 1); img(p).then(m => { if (this.lost) return; const t = this.gl.texture(m); t.i = i; t.j = j; this.tiles.set(k, t); }).catch(() => { setTimeout(() => this.tiles.delete(k), 4000); }); }
+    if (best) { const [k, i, j] = best, p = `world/t_${i}_${j}.webp`; this.tiles.set(k, 1); img(p).then(m => { drop(p); if (this.lost) return; const t = this.gl.texture(m); t.i = i; t.j = j; this.tiles.set(k, t); }).catch(() => { setTimeout(() => this.tiles.delete(k), 4000); }); }
   }
   get tilesReady() { let n = 0; for (const t of this.tiles.values()) if (t !== 1) n++; return n; }
   /** how much world to show. Portrait gets a taller forward view instead of a squashed one. */

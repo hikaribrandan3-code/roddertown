@@ -13,6 +13,13 @@ export class Sound {
   volumes() { if (!this.ctx) return; const s = this.set(), t = this.ctx.currentTime; this.master.gain.setTargetAtTime(s.mute ? 0 : 1, t, .02); this.mus.gain.setTargetAtTime(s.music * .62, t, .05); this.sfx.gain.setTargetAtTime(s.sfx, t, .05); }
   src(n, loop) { const b = this.buf[n]; if (!b) return null; const s = this.ctx.createBufferSource(); s.buffer = b; if (loop) { s.loop = true; s.loopStart = this.meta.pad; s.loopEnd = this.meta.pad + this.meta[n]; } return s; }
   play(n, vol = 1, rate = 1, pan = 0) { if (!this.ctx || this.ctx.state !== 'running') return; const s = this.src(n); if (!s) return; const g = this.ctx.createGain(); g.gain.value = vol; s.playbackRate.value = rate; let o = g; if (pan && this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); o = p; } s.connect(g); o.connect(this.sfx); s.start(); }
+  /** each classic clears its throat in its own voice. The last one is hushed first */
+  async rev(id, vol = 1) {
+    const n = 'rev_' + id, me = this.rv = (this.rv || 0) + 1; if (!this.ctx) return; this.hushRev(); if (!this.buf[n]) { const t0 = Date.now(); await this.revs([id]); if (Date.now() - t0 > 900) return; } if (me !== this.rv || !this.buf[n] || this.ctx.state !== 'running') return;
+    const s = this.src(n), g = this.ctx.createGain(); g.gain.value = vol; s.connect(g).connect(this.sfx); s.start(); this.rs = { s, g }; const t = this.ctx.currentTime; if (this.cur) { this.cur.g.gain.setTargetAtTime(.45, t, .05); this.cur.g.gain.setTargetAtTime(1, t + 1.1, .3); }
+  }
+  hushRev() { if (!this.rs) return; const { s, g } = this.rs, t = this.ctx.currentTime; g.gain.setTargetAtTime(0, t, .03); try { s.stop(t + .2); } catch { /* already over */ } this.rs = null; }
+  revs(ids) { if (!this.ctx) return Promise.resolve(); this.rq ||= {}; return Promise.all(ids.map(id => { const n = 'rev_' + id; return this.buf[n] || (this.rq[n] ||= bytes(`audio/${n}.mp3`).then(b => this.ctx.decodeAudioData(b)).then(b => { this.buf[n] = b; }).catch(() => { delete this.rq[n]; })); })); }
   music(n) { this.want = n; if (!this.ctx) return; if (this.cur?.n === n) return; const t = this.ctx.currentTime; if (this.cur) { const c = this.cur; c.g.gain.setTargetAtTime(0, t, .18); c.s.stop(t + 1); this.cur = null; } if (!n || !this.buf[n]) return; const s = this.src(n, true), g = this.ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .25); s.connect(g).connect(this.mus); s.start(0, this.meta.pad); this.cur = { n, s, g }; }
   duck(v) { if (this.cur) this.cur.g.gain.setTargetAtTime(v, this.ctx.currentTime, .12); }
   tempo(r) { if (this.cur) this.cur.s.playbackRate.setTargetAtTime(r, this.ctx.currentTime, .3); }

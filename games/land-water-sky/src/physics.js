@@ -46,7 +46,12 @@ export class Car {
   }
   toEnd(tr, N) { let d = tr.airEnd - N.s; if (d < 0) d += tr.L; return d; }
   /** nothing hard up here: a breeze brings strays back to the flight path */
-  lane(tr, dt) { const N = tr.near(this.x, this.y, this.near.i, this.near), over = N.d - tr.lerp(tr.half, N.s); if (over <= 0) return; const i = N.i, sg = Math.sign(N.off), k = clamp(over / 8, 0, 1); this.x += tr.ty[i] * sg * over * dt * 2.6; this.y -= tr.tx[i] * sg * over * dt * 2.6; const ta = Math.atan2(tr.ty[i], tr.tx[i]) - sg * .25 * k, d = wrapA(ta - this.a); this.a = wrapA(this.a + clamp(d, -1, 1) * dt * 2.6 * k); }
+  lane(tr, dt) {
+    // towers have a soft cushion of air: you slide round them, never through
+    if (this.mode === 'plane') for (const [tx, ty] of tr.towers) { const dx = this.x - tx, dy = this.y - ty, d = Math.hypot(dx, dy) || 1; if (d > 15) continue; const nx = dx / d, ny = dy / d, vn = this.vx * nx + this.vy * ny; this.x += nx * (15 - d) * Math.min(1, dt * 9); this.y += ny * (15 - d) * Math.min(1, dt * 9); if (vn < 0) { this.vx -= vn * nx; this.vy -= vn * ny; const i = this.near.i, sg = Math.sign(this.near.off), k = dt * 14; this.x += (tr.ty[i] * sg + tr.tx[i] * .5) * k; this.y += (tr.ty[i] * .5 - tr.tx[i] * sg) * k; } }
+    // whatever the thumbs do, nobody ends up flying backwards or in circles
+    if (this.mode === 'plane') { const i = this.near.i, d = wrapA(Math.atan2(tr.ty[i], tr.tx[i]) - this.a), m = Math.abs(d) - .85; if (m > 0) this.a = wrapA(this.a + Math.sign(d) * Math.min(m, dt * 5.5)); }
+    const N = tr.near(this.x, this.y, this.near.i, this.near), over = N.d - tr.lerp(tr.half, N.s); if (over <= 0) return; const i = N.i, sg = Math.sign(N.off), k = clamp(over / 8, 0, 1); this.x += tr.ty[i] * sg * over * dt * 2.6; this.y -= tr.tx[i] * sg * over * dt * 2.6; const ta = Math.atan2(tr.ty[i], tr.tx[i]) - sg * .25 * k, d = wrapA(ta - this.a); this.a = wrapA(this.a + clamp(d, -1, 1) * dt * 2.6 * k); }
   walls(tr) { const fx = Math.cos(this.a), fy = Math.sin(this.a), h = this.near.i; for (const e of [HULL, -HULL]) { const x = this.x + fx * e, y = this.y + fy * e, d = tr.sd(x, y, h); if (d < RAD) { const q = .2, gx = tr.sd(x + q, y, h) - tr.sd(x - q, y, h), gy = tr.sd(x, y + q, h) - tr.sd(x, y - q, h), m = Math.hypot(gx, gy) || 1; this.push(gx / m, gy / m, RAD - d, e); } } }
   push(nx, ny, depth, e) {
     this.x += nx * depth; this.y += ny * depth; const vn = this.vx * nx + this.vy * ny; if (vn >= 0) return; const hit = -vn; this.vx -= vn * nx * 1.22; this.vy -= vn * ny * 1.22; const k = 1 - Math.min(.14, hit * .010); this.vx *= k; this.vy *= k; const t = Math.atan2(this.vy, this.vx), diff = wrapA(t - this.a); if (Math.abs(diff) < 1.5) this.a = wrapA(this.a + clamp(diff, -.09, .09) * (e > 0 ? 1 : .4));

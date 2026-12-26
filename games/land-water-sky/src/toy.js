@@ -1,5 +1,5 @@
 // The look of the world: one physically lit material for everything solid, shared light, haze and sky. Models come from pipeline/export.py.
-import * as THREE from '../lib/three.module.min.js'; import { json, img } from './assets.js';
+import * as THREE from '../lib/three.module.min.js'; import { json, img, url, drop } from './assets.js'; import { kit } from './decode.js';
 export const SUN = new THREE.Vector3(-.70, .44, .56).normalize(), HAZE = new THREE.Color(.80, .87, .90);
 const U = { uSun: { value: SUN }, uTime: { value: 0 }, uTA: { value: null }, uTN: { value: null }, uLand: { value: null }, uLandB: { value: new THREE.Vector4() }, uFogK: { value: 1 / 2100 }, uNear: { value: 0 }, uDet: { value: 1 }, uClouds: { value: null } }; export const uni = U;
 // haze takes the colour of the sun when you look towards it
@@ -15,14 +15,10 @@ export const LAND = `uniform sampler2D uLand; uniform vec4 uLandB; vec4 land(vec
 		directLight.color *= sh_;
 		#endif`); }
 const GEO = {}; export const INFO = {};
-/** x forward/right, y left/back, z up in the kit  ->  three's x, y up, -z. pre: name prefix, so a detailed twin can live beside the light one */
+/** pre: name prefix, so a detailed twin can live beside the light one */
 export async function loadSet(set, pre = '') {
-  const { b64, ...meta } = await json(`models_${set}.json`); const str = atob(b64), raw = new Uint8Array(str.length); for (let i = 0; i < raw.length; i++) raw[i] = str.charCodeAt(i); const buf = raw.buffer;
-  for (const [k, m] of Object.entries(meta)) {
-    const q = new Int16Array(buf, m.o, m.n * 4), nk = new Int8Array(buf, m.o + m.n * 8, m.n * 4), col = new Uint8Array(buf, m.o + m.n * 12, m.n * 4), pos = new Float32Array(m.n * 3), nor = new Int8Array(m.n * 4), kd = new Uint8Array(m.n * 4), ix = m.w ? new Uint32Array(buf.slice(m.o + m.n * 16, m.o + m.n * 16 + m.i * 4)) : new Uint16Array(buf, m.o + m.n * 16, m.i);
-    for (let i = 0; i < m.n; i++) { pos[i * 3] = q[i * 4] * m.s; pos[i * 3 + 1] = q[i * 4 + 2] * m.s; pos[i * 3 + 2] = -q[i * 4 + 1] * m.s; nor[i * 4] = nk[i * 4]; nor[i * 4 + 1] = nk[i * 4 + 2]; nor[i * 4 + 2] = -nk[i * 4 + 1]; kd[i * 4] = nk[i * 4 + 3]; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(kd, 4)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); GEO[pre + k] = g; INFO[pre + k] = m;
-  }
+  const f = `models_${set}.json`, o = await kit(url(f), () => json(f), !!window.__RGP_ASSETS);
+  for (const [k, { m, pos, nor, col, kd, ix }] of Object.entries(o)) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(kd, 4)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); GEO[pre + k] = g; INFO[pre + k] = m; }
 }
 /** left-handed twin of a model */
 export function mirror(k, nk) { if (!GEO[k]) return; const g = GEO[k].clone(), p = g.attributes.position, n = g.attributes.normal, I = g.index.array; for (let i = 0; i < p.count; i++) { p.setX(i, -p.getX(i)); n.array[i * 4] = -n.array[i * 4]; } for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } GEO[nk] = g; }
@@ -32,9 +28,9 @@ export function tint(g, hex, kind = 0) { const c = new THREE.Color(hex), n = g.a
 export const LAYERS = ['grass', 'dirt', 'sand', 'rock', 'asphalt', 'stones', 'planks'];
 /** ground textures as two stacks, colour and relief */
 export async function loadGround(size, aniso) {
-  const load = async (suf, sz) => { const d = new Uint8Array(sz * sz * 4 * LAYERS.length), c = document.createElement('canvas'); c.width = c.height = sz; const x = c.getContext('2d', { willReadFrequently: true }); const L = await Promise.all(LAYERS.map(n => img(`tex/${n}${suf}.webp`))); L.forEach((i, k) => { x.drawImage(i, 0, 0, sz, sz); d.set(x.getImageData(0, 0, sz, sz).data, k * sz * sz * 4); }); const t = new THREE.DataArrayTexture(d, sz, sz, LAYERS.length); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }; [U.uTA.value, U.uTN.value] = await Promise.all([load('', size), load('_n', Math.min(512, size))]);
+  const load = async (suf, sz) => { const d = new Uint8Array(sz * sz * 4 * LAYERS.length), c = document.createElement('canvas'); c.width = c.height = sz; const x = c.getContext('2d', { willReadFrequently: true }); const L = await Promise.all(LAYERS.map(n => img(`tex/${sz <= 512 && !suf ? 'm/' : ''}${n}${suf}.webp`))); LAYERS.forEach(n => drop(`tex/${sz <= 512 && !suf ? 'm/' : ''}${n}${suf}.webp`)); L.forEach((i, k) => { x.drawImage(i, 0, 0, sz, sz); d.set(x.getImageData(0, 0, sz, sz).data, k * sz * sz * 4); }); const t = new THREE.DataArrayTexture(d, sz, sz, LAYERS.length); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }; [U.uTA.value, U.uTN.value] = await Promise.all([load('', size), load('_n', Math.min(512, size))]);
 }
-export async function loadClouds() { const i = await img('sky.webp'), t = new THREE.Texture(i); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; t.premultiplyAlpha = false; t.needsUpdate = true; U.uClouds.value = t; }
+export async function loadClouds(small) { const f = small ? 'sky_m.webp' : 'sky.webp', i = await img(f); drop(f); const t = new THREE.Texture(i); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; t.premultiplyAlpha = false; t.needsUpdate = true; U.uClouds.value = t; }
 export const GROUND = `uniform highp sampler2DArray uTA,uTN; uniform float uDet; vec3 tA(vec2 u,float l){ vec3 c=texture(uTA,vec3(u,l)).rgb; return c*c*(c*.305+.695); } vec3 tN(vec2 u,float l){ vec3 n=texture(uTN,vec3(u,l)).rgb; return vec3(n.xy*2.-1.,n.z); }`;
 /** kinds: 0 matte 1 gloss 2 paint 3 metal 4 glass 5 glow 6 brick 10 leaf 20+ patterned paint. body may change cL colour, rg roughness, mt metal, nT normal tilt, em glow, ao */
 export function toy({ paint = null, pat = null, phys = false, body = '', head = '', vhead = '', vbody = '', key = 'toy', u: ux = null, ...o } = {}) {

@@ -12,6 +12,8 @@ export const CARS = {
 export const CAR_IDS = Object.keys(CARS);
 // rival pace multipliers, best rival first
 // pace: each rival's own best. want: where they like to sit relative to the player (metres). band / wait: how hard they push / ease off to get there.
+/** what the picker shows, 0..1, taken from the very numbers above and stretched so small differences can be seen */
+export const STATS = Object.fromEntries(Object.entries({ speed: c => c.top, accel: c => c.acc, handling: c => c.turn, grip: c => c.grip, drift: c => c.drift, weight: c => c.mass }).map(([k, f]) => { const v = Object.values(CARS).map(f), a = Math.min(...v), b = Math.max(...v); return [k, id => .36 + .62 * (f(CARS[id]) - a) / (b - a)]; }));
 export const LEVELS = {
   easy: { pace: [0.92, 0.90, 0.88, 0.86, 0.84], want: [11, 1, -8, -17, -26], band: 0.03, wait: 0.46, assist: { steer: .95, brake: 1 } },
   race: { pace: [0.975, 0.955, 0.935, 0.915, 0.895], want: [20, 9, -1, -10, -20], band: 0.04, wait: 0.44, assist: { steer: .75, brake: .7 } },

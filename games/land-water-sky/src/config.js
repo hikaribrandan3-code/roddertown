@@ -11,10 +11,12 @@ export const CARS = {
   jatoba:    { year: 51, driver: 'juca',  top: 33.2, acc: 14.6, turn: 1.90, grip: 7.8, drift: 1.02, mass: 1.35, offroad: 0.45, home: [.99, 1.03, 1, .98], bars: [2, 5, 3, 3], colors: ['#3f7a47', '#b4472f', '#4a88a8', '#d9a441'] },
 };
 export const CAR_IDS = Object.keys(CARS);
+/** what the picker shows, 0..1, taken from the very numbers above and stretched so small differences can be seen */
+export const STATS = Object.fromEntries(Object.entries({ speed: c => c.top, accel: c => c.acc, handling: c => c.turn * c.grip, weight: c => c.mass, road: c => c.home[0], trail: c => c.home[1], water: c => c.home[2], air: c => c.home[3] }).map(([k, f]) => { const v = Object.values(CARS).map(f), a = Math.min(...v), b = Math.max(...v); return [k, id => .36 + .62 * (f(CARS[id]) - a) / (b - a)]; }));
 export const LEVELS = {
-  easy: { pace: [0.93, 0.91, 0.89, 0.87, 0.85], want: [14, 1, -12, -24, -36], band: 0.03, wait: 0.40, assist: { steer: .95, brake: 1 } },
-  race: { pace: [0.98, 0.965, 0.95, 0.935, 0.915], want: [28, 12, -2, -14, -28], band: 0.04, wait: 0.36, assist: { steer: .7, brake: .7 } },
-  pro:  { pace: [1.01, 0.995, 0.98, 0.965, 0.95], want: [55, 36, 18, 2, -16], band: 0.03, wait: 0.14, assist: { steer: 0, brake: 0 } },
+  easy: { pace: [0.93, 0.91, 0.89, 0.87, 0.85], want: [14, 1, -12, -24, -36], band: 0.03, wait: 0.40, assist: { steer: .95, brake: 1, fly: 1 } },
+  race: { pace: [0.98, 0.965, 0.95, 0.935, 0.915], want: [28, 12, -2, -14, -28], band: 0.04, wait: 0.36, assist: { steer: .7, brake: .7, fly: .9 } },
+  pro:  { pace: [1.01, 0.995, 0.98, 0.965, 0.95], want: [55, 36, 18, 2, -16], band: 0.03, wait: 0.14, assist: { steer: 0, brake: 0, fly: .35 } },
 };
 export const BOOST_TIME = 1.15, BOOST_MUL = 1.32, SEGMENTS = 3;
 export const PICK = { grip: 6, bubble: 8, confettiLife: 8, confettiSlow: 1.4, respawn: 4.5 };

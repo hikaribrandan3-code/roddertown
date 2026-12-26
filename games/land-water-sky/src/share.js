@@ -4,13 +4,13 @@ const CREAM = '#f7ecd2', RED = '#c8322a', INK = '#2a272d', GOLD = '#f2b632', TEA
 function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 export async function card(res) { // {car, ci, pos|null, total, best, record}
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); await Promise.all(['400 90px Lobster', '400 60px "Racing Sans One"', '600 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => 0)));
-  const [bg, turn, face] = await Promise.all([img('ui/card.webp'), img(`turn/${res.car}_${res.ci}.webp`), img(`ui/face_${res.driver}.webp`)]);
+  const [bg, turn, face] = await Promise.all([img('ui/card.webp'), img(`still/${res.car}_${res.ci}_23.webp`), img(`ui/face_${res.driver}.webp`)]);
   c.fillStyle = CREAM; c.fillRect(0, 0, W, H); c.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, W, W * bg.height / bg.width); const g = c.createLinearGradient(0, 430, 0, 690); g.addColorStop(0, 'rgba(247,236,210,0)'); g.addColorStop(1, CREAM); c.fillStyle = g; c.fillRect(0, 430, W, 262);
   // enamel sign
   c.save(); c.shadowColor = 'rgba(40,20,10,.45)'; c.shadowBlur = 36; c.shadowOffsetY = 14; const cg = c.createLinearGradient(0, 60, 0, 372); ['#fdfdfb', '#aeb4ba', '#f4f5f4', '#8b9198'].forEach((k, i) => cg.addColorStop([0, .45, .55, 1][i], k)); c.fillStyle = cg; rr(c, 90, 56, 900, 320, 54); c.fill(); c.restore(); c.fillStyle = RED; rr(c, 104, 70, 872, 292, 44); c.fill(); c.strokeStyle = CREAM; c.lineWidth = 5; rr(c, 120, 86, 840, 260, 34); c.stroke();
   c.textAlign = 'center'; c.fillStyle = '#fff6df'; c.font = '400 158px Lobster'; c.fillText('Roddertown', W / 2, 236); c.fillStyle = INK; rr(c, 330, 262, 420, 66, 16); c.fill(); c.fillStyle = GOLD; c.font = '400 50px "Racing Sans One"'; c.fillText('GRAND PRIX', W / 2, 313);
   // car
-  const f = 23, fw = turn.width / 6, fh = turn.height / 4; c.drawImage(turn, (f % 6) * fw, Math.floor(f / 6) * fh, fw, fh, 90, 420, 900, 900 * fh / fw);
+  c.drawImage(turn, 90, 420, 900, 900 * turn.height / turn.width);
   // plate
   c.fillStyle = INK; c.font = '400 62px "Racing Sans One"'; fit(c, t('cardTitle'), 62, 960); c.fillText(t('cardTitle'), W / 2, 968);
   c.save(); c.beginPath(); c.arc(188, 1108, 82, 0, 7); c.fillStyle = TEAL; c.fill(); c.clip(); c.drawImage(face, 98, 1012, 180, 180); c.restore(); c.strokeStyle = INK; c.lineWidth = 7; c.beginPath(); c.arc(188, 1108, 82, 0, 7); c.stroke();

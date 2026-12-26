@@ -1,5 +1,5 @@
 // The conductor: boot, screens, the fixed-step race loop, HUD and sharing.
-import { STEP, LAPS, CARS, CAR_IDS, SEGMENTS } from './config.js'; import { Track, clamp, wrapA } from './track.js'; import { Race } from './race.js'; import { Renderer } from './render.js'; import { Input } from './input.js'; import { Sound } from './audio.js'; import { store } from './store.js';
+import { STEP, LAPS, CARS, CAR_IDS, SEGMENTS } from './config.js'; import { Track, clamp, wrapA } from './track.js'; import { Race } from './race.js'; import { Renderer } from './render.js'; import { Input } from './input.js'; import { Sound } from './audio.js'; import { store } from './store.js'; import { Pacer, early } from './pace.js';
 import { img, json } from './assets.js'; import { t, setLang, lang, guess, fmt } from './i18n.js'; import { UI, ic } from './ui.js'; import { card, text } from './share.js';
 const $ = s => document.querySelector(s), app = $('#app'), cv = $('#view'), hud = $('#hud'), ctl = $('#ctl'), wipe = $('#wipe'), framed = (() => { try { return self !== top; } catch { return true; } })(), calm = matchMedia('(prefers-reduced-motion: reduce)'), Q = new URLSearchParams(location.search);
 export const MEDALS = { gold: 19.6, silver: 21.2, bronze: 23.5 };
@@ -12,7 +12,9 @@ const probe = document.createElement('div'); probe.style.cssText = 'position:fix
 const TIERS = [[2, 1], [1.5, .85], [1.2, .7], [1, .6], [.8, .55]];
 function layout() { const c = getComputedStyle(probe); safe.t = parseFloat(c.paddingTop) || 0; safe.r = parseFloat(c.paddingRight) || 0; safe.b = parseFloat(c.paddingBottom) || 0; safe.l = parseFloat(c.paddingLeft) || 0; css.w = app.clientWidth || innerWidth; css.h = app.clientHeight || innerHeight; const port = css.w <= css.h, touch = input?.touch; inset.t = port ? 112 + safe.t : safe.t; inset.b = port && touch ? 176 + safe.b : safe.b; inset.l = safe.l; inset.r = safe.r; tier(G.tier); if (ren) ren.cam.ready = false; }
 function tier(n) { G.tier = clamp(n, 0, TIERS.length - 1); if (!ren) return; const q = store.get('q', 'auto'), [d, k] = q === 'high' ? TIERS[0] : q === 'low' ? [1, .45] : TIERS[G.tier]; ren.dpr = Math.min(devicePixelRatio || 1, d); ren.setQuality(k); }
-function adapt(ms) { if (store.get('q', 'auto') !== 'auto' || document.hidden) return; G.frames++; if (ms > 21) G.slow++; if (G.frames >= 100) { if (G.slow > 38 && G.tier < TIERS.length - 1) tier(G.tier + 1); G.frames = G.slow = 0; } }
+const pace = new Pacer(TIERS.length, i => tier(i)); function adapt(ms) { if (store.get('q', 'auto') === 'auto' && !document.hidden) pace.add(ms); }
+// ?fps in the address shows the real numbers of this phone
+const fpsBox = Q.has('fps') && app.appendChild(Object.assign(document.createElement('div'), { style: 'position:absolute;left:50%;top:env(safe-area-inset-top,0);transform:translateX(-50%);z-index:99;font:600 14px/1.3 monospace;background:#000b;color:#7f7;padding:2px 8px;pointer-events:none;white-space:pre' })), fl = []; function meter(ms) { if (!fpsBox) return; fl.push(ms); if (fl.length < 60) return; const s = [...fl].sort((a, b) => a - b), v = ren.gl?.canvas || cv; fpsBox.textContent = `${Math.round(60000 / fl.reduce((a, b) => a + b))} fps  worst ${s[57].toFixed(0)} ms  cpu ${(G.cpu || 0).toFixed(1)}  rung ${pace.i}  ${v.width}x${v.height}`; fl.length = 0; }
 new ResizeObserver(layout).observe(app); addEventListener('orientationchange', () => setTimeout(layout, 250));
 
 // ---------------------------------------------------------------- transitions
@@ -95,18 +97,18 @@ function results() {
 async function openShare() { const c = await card(G.res), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); G.blob = blob; G.file = new File([blob], 'roddertown-grand-prix.jpg', { type: 'image/jpeg' }); if (G.shot) URL.revokeObjectURL(G.shot); G.shot = framed ? c.toDataURL('image/jpeg', .92) : URL.createObjectURL(blob); let can = false; try { can = !framed && !!navigator.canShare && navigator.canShare({ files: [G.file] }); } catch { can = false; } G.back = () => ui.results(G.res); ui.share(G.shot, can, !framed); }
 
 // ---------------------------------------------------------------- everything the buttons can do
-const setOpt = (k, v) => { store.set(k, v); if (k === 'q') { G.tier = 0; tier(0); } if (k === 'music' || k === 'sfx') snd.volumes(); if (k === 'shake') ren.reduced = calm.matches || v === 'off'; };
+const setOpt = (k, v) => { store.set(k, v); if (k === 'q') { pace.reset(); tier(0); } if (k === 'music' || k === 'sfx') snd.volumes(); if (k === 'shake') ren.reduced = calm.matches || v === 'off'; };
 const api = {
   racing: () => G.state === 'pause' && !!G.race,  click: () => { snd.unlock(); snd.play('click', .7); }, set: setOpt, car: () => ({ id: pick.id, ci: ciOf(pick.id) }),
-  play: m => swap(() => { G.mode = m; garage(); }), launch: () => swap(() => start(G.mode)), restart: () => swap(() => start(G.mode)), change: () => swap(() => { leave(); garage(); }), title: () => swap(title), resume, how: () => modal('how'), settings: () => modal('settings'),
+  play: m => swap(() => { G.mode = m; garage(); }), launch: () => { snd.rev(pick.id, .9); swap(() => start(G.mode)); }, restart: () => swap(() => start(G.mode)), change: () => swap(() => { leave(); garage(); }), title: () => swap(title), resume, how: () => modal('how'), settings: () => modal('settings'),
   mute: () => { store.set('mute', !store.get('mute', false)); snd.volumes(); muteIcon(); redraw(); }, lang: l => { store.set('lang', l); setLang(l); document.title = 'Roddertown Grand Prix'; for (const k in H) delete H[k]; setHud(false); redraw(); }, wipe: (x, b) => { const keep = ['lang', 'car', 'music', 'sfx', 'steer', 'auto', 'q', 'shake', 'level', 'mute'].map(k => [k, store.get(k)]); store.wipe(); keep.forEach(([k, v]) => v !== undefined && store.set(k, v)); b.textContent = t('wiped'); b.disabled = true; },
-  step: d => { const i = CAR_IDS.indexOf(pick.id); api.pick(CAR_IDS[(i + +d + 6) % 6]); }, pick: id => { pick.id = id; store.set('car', id); ui.select(G.mode); warm(); }, paint: i => { store.set('ci_' + pick.id, +i); ui.select(G.mode); warm(); }, level: l => { store.set('level', l); ui.select(G.mode); },
+  step: d => { const i = CAR_IDS.indexOf(pick.id); api.pick(CAR_IDS[(i + +d + 6) % 6]); }, pick: id => { pick.id = id; store.set('car', id); ui.fill(true); ui.spin.kick(); snd.rev(id); warm(); }, rev: () => { ui.spin.kick(.45); snd.rev(pick.id); }, paint: i => { store.set('ci_' + pick.id, +i); ui.fill(); warm(); }, level: l => { store.set('level', l); ui.fill(); },
   opt: s => { const [k, v] = s.split('='); setOpt(k, v); ui.settings(); if (G.race) setHud(false); }, closeModal: () => { const b = G.back; G.back = null; b ? b() : title(); },
   share: () => openShare(), doShare: () => navigator.share({ files: [G.file], text: text(G.res) }).catch(() => {}), doSave: () => { const a = document.createElement('a'); a.href = G.shot; a.download = 'roddertown-grand-prix.jpg'; a.click(); }, doCopy: async (x, b) => { const s = text(G.res); try { await navigator.clipboard.writeText(s); } catch { const i = document.createElement('textarea'); i.value = s; document.body.append(i); i.select(); try { document.execCommand('copy'); } catch { /* nothing else to try */ } i.remove(); } b.textContent = t('copied'); },
 };
 const warm = () => ren.loadCar(pick.id, ciOf(pick.id), true).catch(() => {});
 function leave() { G.race = null; input.on = false; input.release(); hud.hidden = true; ctl.hidden = true; snd.engine(false); wake(false); }
-function garage() { G.state = 'select'; ui.select(G.mode); snd.music('menu'); snd.duck(1); warm(); }
+function garage() { G.state = 'select'; ui.select(G.mode); snd.music('menu'); snd.duck(1); warm(); snd.revs([pick.id]).then(() => snd.revs(CAR_IDS)); }
 function title() { leave(); G.state = 'title'; G.idle = 0; ui.title(); snd.music('menu'); snd.duck(1); }
 function modal(k) { const s = ui.scr, from = G.state; if (s !== 'how' && s !== 'settings') G.back = { title: () => ui.title(), select: () => ui.select(G.mode), pause: () => ui.pause(), results: () => ui.results(G.res) }[from === 'pause' ? 'pause' : from] || (() => ui.title()); ui[k](); }
 function redraw() { const s = ui.scr; if (s === 'title') ui.title(); else if (s === 'select') ui.select(G.mode); else if (s === 'settings') ui.settings(); else if (s === 'pause') ui.pause(); }
@@ -120,14 +122,14 @@ function sim() {
   events(); if (G.race !== r) return; for (const c of r.cars) ren.trail(c, STEP); ren.fx.step(STEP);
 }
 function frame(now) {
-  requestAnimationFrame(frame); const ms = G.last ? now - G.last : 16.7; G.last = now; const dt = Math.min(.1, ms / 1000);
+  requestAnimationFrame(frame); if (early(now, G.last)) return; const ms = G.last ? now - G.last : 16.7; G.last = now; const dt = Math.min(.1, ms / 1000);
   if (G.state === 'title' && ui.scr === 'title' && !framedIdle()) { G.idle += dt; if (G.idle > 24 && !document.hidden) { G.idle = -1e9; swap(attract); } }
   if (G.state !== 'race' && G.state !== 'attract' && G.state !== 'pause') return; const r = G.race; if (!r) return; let live = G.state !== 'pause';
   if (live && G.hold > 0) { live = false; const n = Math.ceil(G.hold / .6); if (n !== G.holdN) { G.holdN = n; count(n); snd.play('tick'); } if ((G.hold -= dt) <= 0) { $('#count').innerHTML = ''; live = true; } }
   if (live) { let k = 1; if (G.overT) { G.overT += dt; k = G.overT < 1.1 && !calm.matches ? .45 : 1; if (G.overT > 3.4 && !wiping) { G.overT = -1e9; swap(results); } } G.acc = Math.min(G.acc + dt * k, STEP * 6); while (G.acc >= STEP) { G.acc -= STEP; sim(); if (G.race !== r) return; } if (G.first && r.clock > 7) { G.first = false; unhint(); } }
   let foc = r.player; if (G.state === 'attract') { G.atT += dt; if (!G.focus || !r.cars.includes(G.focus) || G.atT > 9) { G.atT = 0; G.focus = r.order[(r.order.indexOf(G.focus) + 2) % 6]; } foc = G.focus; }
   const alpha = clamp(G.acc / STEP, 0, 1); ren.follow(foc, live ? dt : 0, css.w, css.h, inset, alpha); G.gpos = null; if (G.mode === 'trial' && G.ghost && foc.lap > 0 && !foc.done) G.gpos = ghostAt(G.ghost, foc.lapT); const t0 = performance.now(); ren.draw(r, live ? dt : 0, alpha, css, inset, { focus: foc, attract: G.state === 'attract', ghost: G.gpos }); G.cpu = performance.now() - t0;
-  if (G.state === 'race') { updHud(dt); snd.drive(foc); } if (live) adapt(ms);
+  if (G.state === 'race') { updHud(dt); snd.drive(foc); } if (live) { adapt(ms); meter(ms); }
 }
 const framedIdle = () => Q.has('noidle');
 

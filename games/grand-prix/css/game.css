@@ -140,3 +140,13 @@ table{width:100%;border-collapse:collapse;font-size:20px;font-weight:600}td{padd
 @media(min-aspect-ratio:1/1){.res.rr{grid-template:"h t" minmax(min-content,1fr) "p t" auto "f f" auto/minmax(0,1.2fr) minmax(0,1fr)}.rr header{align-self:center}.rr h1{font-size:clamp(40px,min(6.6vw,15vh),92px)}}
 @media(min-aspect-ratio:1/1) and (min-height:620px){.rr header p{font-size:24px;margin-top:6px}.rr header small{font-size:21px}}
 @media(max-height:480px){.tag{display:none}}
+
+/* ---------- picker: small sliding stats, one blade per real number ---------- */
+.stats{grid-template-columns:1fr 1fr;gap:7px 18px;max-width:460px}.stats div{grid-template-columns:minmax(74px,auto) 1fr;gap:8px}.stats dt{font-size:16.5px;line-height:1.05}.stats dd{display:block;position:relative;height:13px;border-radius:4px;overflow:hidden;transform:skewX(-14deg);background:#d9c69d;box-shadow:inset 0 1px 2px rgba(80,45,10,.28)}
+.stats dd i,.stats dd b{position:absolute;inset:0;height:auto;border-radius:0;transform:scaleX(var(--v,0));transform-origin:0 50%}.stats dd i{background:linear-gradient(#ee6354,var(--red) 50%,var(--red2));transition:transform .5s cubic-bezier(.3,1.35,.5,1)}.stats dd b{background:var(--gold);transition:transform .5s ease-out}.stats dd.up b{transition-duration:.14s}.stats dd.up i{transition-delay:.16s}.stats dd.down b{transition-delay:.22s}
+.stats dd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),#f8eed6 calc(20% - 2px) 20%)}
+.fresh .who h2,.fresh .who img{animation:fresh .42s cubic-bezier(.3,1.5,.5,1)}.fresh .desc,.fresh .who p{animation:fade .35s ease-out}@keyframes fresh{from{transform:translateX(-16px) scale(.94);opacity:.2}}@keyframes fade{from{opacity:0}}
+@media(max-height:480px){.stats{gap:4px 14px}.stats dt{font-size:15.5px}.stats dd{height:10px}}@media(max-width:400px){.stats{gap:7px 12px}.stats div{grid-template-columns:66px 1fr;gap:6px}.stats dt{font-size:15.5px}}@media(prefers-reduced-motion:reduce){.stats dd i,.stats dd b{transition:none}.fresh *{animation:none!important}}
+.turnimg{background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+#turn3{position:absolute;left:50%;top:67%;transform:translate(-50%,-66%);width:103%;aspect-ratio:880/500;pointer-events:none;max-height:none}
+@media(max-aspect-ratio:1/1) and (max-height:760px){.desc{display:none}.bl{margin-top:6px}}
