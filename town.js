@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),d=$('dialog'),ig='https://www.instagram.com/roddertown/', program=ig+'reel/DhSBfVsgCwS/',hours=ig+'reel/DhNtsOzRI7r/'
-const paths={eat:'M4 3v5a3 3 0 0 0 6 0V3M7 3v18M20 3c-4 0-6 4-6 8h6M20 3v18',arrow:'M3 12h18m-7-7 7 7-7 7',pin:'M20 10Q20 15 12 22Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20',down:'M6 9l6 6 6-6',star:'M5 3h14v18l-7-5-7 5z',close:'M5 5l14 14M19 5 5 19',ig:'M8 2h8q6 0 6 6v8q0 6-6 6H8q-6 0-6-6V8q0-6 6-6M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 6h1'}
+const paths={gamepad:'M6 6h12a4 4 0 0 1 3.9 3l1 6a3 3 0 0 1-5.3 2.3L15 14H9l-2.6 3.3A3 3 0 0 1 1.1 15l1-6A4 4 0 0 1 6 6ZM7 8v4M5 10h4M16 10h.1M19 11h.1',eat:'M4 3v5a3 3 0 0 0 6 0V3M7 3v18M20 3c-4 0-6 4-6 8h6M20 3v18',arrow:'M3 12h18m-7-7 7 7-7 7',pin:'M20 10Q20 15 12 22Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20',down:'M6 9l6 6 6-6',star:'M5 3h14v18l-7-5-7 5z',close:'M5 5l14 14M19 5 5 19',ig:'M8 2h8q6 0 6 6v8q0 6-6 6H8q-6 0-6-6V8q0-6 6-6M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 6h1'}
 const icon=(n='arrow',deg=0)=>`<svg aria-hidden="true" style="transform:rotate(${deg}deg)" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`
 const link=(url,label)=>`<a class="out" target="_blank" rel="noopener noreferrer" href="${url}">${t(label)} ${icon('arrow',-45)}</a>`
 let pt = location.search.includes('pt'), night = false, group = 0, selected = 0, focusStop = 0, zoom = 1
@@ -17,7 +17,6 @@ const photos=[
 stops.forEach((items,g)=>items.forEach((item,i)=>item[1]=photos[g][i]))
 const src = id => id+'.webp'
 const saved = new Set()
-const stamps = new Set()
 const own = {}
 const closeBtn=()=>`<button class="close" aria-label="${t('Close|Fechar')}" onclick="d.close()">×</button>`
 const logo='<a href="#home"><img class="logo" src="logo.png" alt="Roddertown"></a>'
@@ -51,7 +50,7 @@ function render(){
  <a href="#garage">${t('Garage|Garagem')}</a><a href="#events">${t('Events|Eventos')}</a>
  <a href="#gallery">${t('Gallery|Galeria')}</a>
  ${gamesMenu()}
- <button onclick="passport()">${t('Passport|Passaporte')} <span class="total"></span></button></nav>
+ </nav>
  <aside><button id="lang" onclick="pt=!pt;render()">${icon('globe')} ${pt?'PT':'EN'} <span>${pt?'EN':'PT'}</span></button>
  <a class="visit" href="#visit">${icon('pin')} ${t('Visit|Visitar')}</a>
  <button id="menu" aria-label="Menu" aria-expanded="false" onclick="menu()">☰</button></aside>`
@@ -66,7 +65,7 @@ function render(){
  </section>
  <div class="quick"><a href="#reviews"><b>★</b> ${t('4.6 • 538 Google reviews|4,6 • 538 avaliações Google')}</a><a href="#visit">◷ &nbsp; ${t('Hours & holidays|Horários e feriados')}</a><a href="${route}" target="_blank" rel="noopener">${icon('pin')} ${t('Directions|Como chegar')} ↗</a><button onclick="guide()">✦ ${t('Ask Rusty|Pergunte ao Rusty')}</button></div>
  <section id="explore" class="pad">
- <div class="row between">${heading('Vila Real • SC','Explore the town|Explore a vila')}<button class="outline" onclick="passport()">${icon('star')}${t('My stops|Minhas paradas')} <span class="total"></span></button></div>
+ <div class="row between">${heading('Vila Real • SC','Explore the town|Explore a vila')}<button class="outline" onclick="myStops()">${icon('star')}${t('My stops|Minhas paradas')} <span class="total"></span></button></div>
  <div class="map-layout"><div class="townWindow"><div class="street miniature-map"><img src="map.webp" alt="${t('Illustrated town map with streets and storefronts|Mapa ilustrado da vila com ruas e fachadas')}"><div class="map-pins">${groups.map((g,i)=>`<button class="house map-pin h${i}" style="--x:${[10,28,41,91,35,66][i]}%;--y:${[45,34,31,43,76,45][i]}%" onclick="selectGroup(${i})" aria-label="${t(g)}" title="${t(g)}">${i+1}</button>`).join('')}</div></div><div class="map-credit">${t('AI concept illustration|Ilustração conceitual com IA')}</div></div><div id="map-details"></div></div>
  <div class="row between"><p class="note">${t('Illustrative town map • Tap a pin to explore. Positions are symbolic.|Mapa ilustrativo • Toque em um ponto para explorar. Posições simbólicas.')}</p><div class="row"><button class="zoom" aria-label="Zoom out" onclick="scaleTown(-1)">−</button><button class="zoom" aria-label="Zoom in" onclick="scaleTown(1)">+</button></div></div>
  </section>
@@ -83,7 +82,7 @@ function render(){
  <div class="social-heading">${heading('@roddertown • Instagram','From the village|Direto da vila')}</div>
  <div class="reels">${reels.map(([,title,img],i)=>`<button onclick="reel(${i})">${photo(img,title)}<b class="play">▶</b><strong>${t(title)}</strong></button>`).join('')}</div>
  <p class="note">${t('Official Instagram reels • Illustrative covers|Reels oficiais do Instagram • Capas ilustrativas')}</p>
- <div class="souvenir"><div>${heading('QR '+t('concept|conceitual'),'Take it home|Leve uma lembrança')}<p>${t('Collect stamps in your demo passport or turn your photo into a postcard.|Colecione carimbos no passaporte de demonstração ou transforme sua foto em cartão-postal.')}</p></div><div class="row"><button class="outline" onclick="passport()">${t('Passport|Passaporte')}</button><button class="cta" onclick="postcard()">${t('Make a postcard|Criar cartão')} ↗</button></div></div></section>
+ <div class="souvenir"><div>${heading('QR '+t('concept|conceitual'),'Take it home|Leve uma lembrança')}<p>${t('Turn your photo into a postcard from Roddertown.|Transforme sua foto em um cartão-postal de Roddertown.')}</p></div><div class="row"><button class="cta" onclick="postcard()">${t('Make a postcard|Criar cartão')} ↗</button></div></div></section>
  <section id="visit" class="pad">${heading('Vila Real • SC','Visit us|Visite a vila')}${visitor()}`
  $('footer').innerHTML=`<div class="row between"><strong>Balneário Camboriú • SC</strong>${link(ig,'@roddertown')}<a href="tel:+5547988439335">+55 47 98843-9335</a><a href="#home">↑ ${t('Back to top|Voltar ao topo')}</a></div><div class="row between"><small>${t(proposal)} • ${t('Illustrative photos|Fotos ilustrativas')} • Unsplash + Pexels</small><button onclick="$('#personal').click()">${t('Preview your own cover|Testar minha foto na capa')} ＋</button></div>`
  $('header').classList.remove('open')
@@ -91,7 +90,7 @@ function render(){
  light(night);selectGroup(group);totals();scaleTown(0);syncHeader()
  const dock=$('#dock')||document.body.appendChild(document.createElement('div'))
  dock.id='dock'
- dock.innerHTML=`<a href="#home">⌂<span>Home</span></a><a href="#explore">${icon('pin')}<span>${t('Town|Vila')}</span></a><a href="#directory" onclick="selectGroup(0)">${icon('eat')}<span>${t('Eat|Comer')}</span></a><a href="#events">♫<span>${t('Events|Shows')}</span></a><button onclick="passport()">${icon('star')}<span>${t('Passport|Passaporte')}</span></button>`
+ dock.innerHTML=`<a href="#home">⌂<span>Home</span></a><a href="games/">${icon('gamepad')}<span>${t('Games|Jogos')}</span></a><a href="#directory" onclick="selectGroup(0)">${icon('eat')}<span>${t('Eat|Comer')}</span></a><a href="#events">♫<span>${t('Events|Shows')}</span></a>`
  $('header .visit').onclick=()=>menu(false)
  $('header a').onclick=()=>menu(false)
 }
@@ -171,11 +170,9 @@ function toggleStop(g,i){
  saved.has(k)?saved.delete(k):saved.add(k)
  totals();directory($('.finder input').value)
 }
-function passport(){
- modal(`<small>Roddertown • ${t('Session demo|Demonstração nesta sessão')}</small><h3 id="title">${t('My passport|Meu passaporte')}</h3>
- <p>${t('Tap a stamp to simulate a QR check-in.|Toque em um carimbo para simular o check-in por QR.')}</p>
- <div class="stamps">${groups.map((g,i)=>`<button aria-pressed="${stamps.has(i)}" onclick="stamps.add(${i});passport()">${stamps.has(i)?'★':'＋'} ${t(g)}</button>`).join('')}</div>
- <h4>${t('My stops|Minhas paradas')} · ${saved.size}</h4>
+function myStops(){
+ modal(`<small>Roddertown • ${t('Saved for this visit|Salvas para esta visita')}</small><h3 id="title">${t('My stops|Minhas paradas')} · ${saved.size}</h3>
+ ${saved.size?'':`<p>${t('Save your favorite stops to plan your visit.|Salve suas paradas favoritas para planejar a visita.')}</p>`}
  ${[...saved].map(k=>{let [g,i]=k.split('-').map(Number);return `<button class="choice" onclick="detail(${g},${i})">${t(stops[g][i][0])} ↗</button>`}).join('')}
  <a class="cta" href="#directory" onclick="d.close()">${t('Browse stops|Ver paradas')} →</a>`)
 }
@@ -202,7 +199,7 @@ function askRusty(event){
 function itinerary(i){
  const plan=[[[5,1],[5,4],[2,0]],[[4,1],[4,0],[4,2],[3,3]],[[0,0],[1,3],[5,0]]][i]
  $('#answer').innerHTML='<h4>'+t('Suggested stops|Roteiro sugerido')+'</h4>'+plan.map(([g,n])=>`<button class="choice" onclick="detail(${g},${n})">${t(stops[g][n][0])} ↗</button>`).join('')+`<button class="cta" id="addPlan">${t('Save itinerary|Salvar roteiro')}</button>`
- $('#addPlan').onclick=()=>{plan.forEach(([g,n])=>saved.add(g+'-'+n));totals();directory($('.finder input').value);passport()}
+ $('#addPlan').onclick=()=>{plan.forEach(([g,n])=>saved.add(g+'-'+n));totals();directory($('.finder input').value);myStops()}
 }
 function calendar(i){
  const start=['20261226T190000Z','20261226T223000Z','20261227T200000Z'][i]
