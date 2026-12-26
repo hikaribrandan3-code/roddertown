@@ -13,7 +13,7 @@ export class UI {
   act(f, x, b) { (this['on_' + f] || this.a[f])?.call(this['on_' + f] ? this : this.a, x, b); }
   show(name, html, focus) { this.stopTurn(); this.r.style.backgroundImage = ''; this.scr = name; this.r.className = 's-' + name; this.r.innerHTML = html; this.r.hidden = !name; const f = focus && this.r.querySelector(focus); if (f && !matchMedia('(pointer:coarse)').matches) f.focus({ preventScroll: true }); }
   hide() { this.show('', ''); }
-  langs() { return `<div class="seg lang" role="group" aria-label="${t('lang')}">${LANGS.map(l => `<button data-a="lang:${l}" aria-pressed="${lang() === l}" lang="${l}">${l === 'pt' ? 'PT' : 'EN'}</button>`).join('')}</div>`; }
+  langs() { return `<div class="seg lang" role="group" aria-label="${t('lang')}">${LANGS.map(l => `<button data-a="lang:${l}" aria-pressed="${lang() === l}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>`; }
   corner() { return `<div class="corner">${this.langs()}<button class="rnd" data-a="mute" aria-label="${t('mute')}" aria-pressed="${!store.get('mute', false)}">${ic(store.get('mute', false) ? 'mute' : 'sound')}</button><button class="rnd" data-a="settings" aria-label="${t('settings')}">${ic('gear')}</button></div>`; }
   boot() { this.show('boot', `<div class="bootbox">${logo()}<div class="bar"><i id="bar"></i></div><p>${t('loading')}</p></div>`); }
   progress(f) { const b = document.getElementById('bar'); if (b) b.style.transform = `scaleX(${f})`; }

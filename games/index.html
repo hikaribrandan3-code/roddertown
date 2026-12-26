@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roddertown games / Jogos</title>
+<title>Roddertown games / Jogos / Juegos</title>
+<meta name="description" content="Two free browser games: scan a code and play. / Dois jogos grátis no navegador: escaneie e jogue. / Dos juegos gratis en el navegador: escanea y juega.">
 <link rel="icon" href="../logo.png">
 <style>
 @font-face{font-family:Anton;src:url(../1.ttf)}
@@ -33,31 +34,31 @@ footer{margin-top:28px;font-size:13px;opacity:.75;text-align:center}
 <body>
 <header>
 <a class="back" href="../">&larr; Roddertown</a>
-<h1>Scan and play / Escaneie e jogue</h1>
-<p id="note">Point a phone camera at a code. / Aponte a câmera do celular para um código.</p>
+<h1>Scan and play / <span lang="pt-BR">Escaneie e jogue</span> / <span lang="es-419">Escanea y juega</span></h1>
+<p id="note">Point a phone camera at a code. / <span lang="pt-BR">Aponte a câmera do celular para um código.</span> / <span lang="es-419">Apunta la cámara del celular a un código.</span></p>
 </header>
 <main>
 <article data-game="grand-prix/">
 <img src="img/grand-prix.webp" alt="Classic cars lined up outside a diner">
 <h2>Grand Prix</h2>
-<p>Top-down race, three laps.<br>Corrida vista de cima, três voltas.</p>
-<a class="play" href="grand-prix/">Play / Jogar</a>
+<p>Top-down race, three laps.<br><span lang="pt-BR">Corrida vista de cima, três voltas.</span><br><span lang="es-419">Carrera vista desde arriba, tres vueltas.</span></p>
+<a class="play" href="grand-prix/">Play / Jogar / Jugar</a>
 <div class="qr"></div><p class="url"></p>
 </article>
 <article data-game="land-water-sky/">
-<img src="img/land-water-sky.webp" alt="A classic car flying as a plane above a sunny coast">
+<img loading="lazy" src="img/land-water-sky.webp" alt="A classic car flying as a plane above a sunny coast">
 <h2>Land, Water, Sky</h2>
-<p>3D race: drive, float and fly.<br>Corrida 3D: corra, navegue e voe.</p>
-<a class="play" href="land-water-sky/">Play / Jogar</a>
+<p>3D race: drive, float and fly.<br><span lang="pt-BR">Corrida 3D: corra, navegue e voe.</span><br><span lang="es-419">Carrera 3D: corre, navega y vuela.</span></p>
+<a class="play" href="land-water-sky/">Play / Jogar / Jugar</a>
 <div class="qr"></div><p class="url"></p>
 </article>
 </main>
-<footer>Independent concept. Not affiliated with Roddertown. / Proposta independente, sem vínculo com a Roddertown.</footer>
+<footer>Independent concept. Not affiliated with Roddertown. / Proposta independente, sem vínculo com a Roddertown. / Propuesta independiente, sin vínculo con Roddertown.</footer>
 <script type="module">
 import { qrSvg } from './qr.js';
 // the codes are drawn from wherever this page is hosted, so they never point at an old address
 const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.host);
-if (local) document.getElementById('note').textContent = 'The codes appear once this site is online. / Os códigos aparecem quando o site estiver no ar.';
+if (local) document.getElementById('note').textContent = 'The codes appear once this site is online. / Os códigos aparecem quando o site estiver no ar. / Los códigos aparecen cuando el sitio esté en línea.';
 else for (const card of document.querySelectorAll('[data-game]')) { const url = new URL(card.dataset.game, new URL('./', location.href)).href; card.querySelector('.qr').innerHTML = qrSvg(url); card.querySelector('.url').textContent = url; }
 </script>
 </body>

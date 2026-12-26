@@ -16,7 +16,12 @@ header{position:sticky;top:0;z-index:5;background:inherit;padding:0 4.6vw;height
 .logo{width:clamp(116px,9vw,163px)}
 nav{gap:2.3vw}
 aside{gap:1.8vw}
-#lang span{opacity:.64;font-size:.85em}
+#lang{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#lang select{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+#lang option{color:#191816;background:#fbf3df}
+#lang:focus-within{outline:2px solid #ffcc28;outline-offset:3px;border-radius:6px}
+/* empty until the script fills it: an empty bar would jump down the page */
+footer:empty{display:none}
 #menu{display:none}
 .visit,.cta,.outline,.reserve{width:fit-content;padding:14px 23px;background:#c92e1f;border-radius:6px;color:white;gap:14px}
 .visit{padding:9px 16px;gap:6px}
@@ -126,7 +131,7 @@ iframe{width:100%;height:420px;border:none}.film iframe{height:60dvh;margin-top:
  :root{--edge:5vw;scroll-padding-top:64px}
  header{height:64px;padding:0 var(--edge)}
  .logo{width:100px}
- nav,#lang span{display:none}
+ nav{display:none}
  #menu{display:block;font-size:24px;min-width:32px}
  .open nav{position:absolute;top:63px;left:0;right:0;background:inherit;display:grid;padding:16px var(--edge);gap:0}
  nav a,nav button{min-height:45px}

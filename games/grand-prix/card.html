@@ -14,14 +14,14 @@ html,body{height:auto;min-height:100%;overflow:auto;background:#eac78a;-webkit-u
 </style>
 </head>
 <body>
-<div class="c"><img src="assets/ui/title.webp" alt=""><div class="logo"><span class="bulbs"></span><b>Roddertown</b><i>GRAND PRIX</i></div><h1 id="h">Scan to race / Escaneie e corra</h1><p id="p">Six classics. Three laps. / Seis clássicos. Três voltas.</p><div class="q" id="q"></div><p class="u" id="u"></p><p id="n"></p></div>
-<p class="no" style="text-align:center;color:#5a3a22;font-weight:600">Independent concept. Not affiliated with Roddertown.</p>
+<div class="c"><img src="assets/ui/title.webp" alt=""><div class="logo"><span class="bulbs"></span><b>Roddertown</b><i>GRAND PRIX</i></div><h1 id="h">Scan to race / Escaneie e corra / Escanea y corre</h1><p id="p">Six classics. Three laps. / Seis clássicos. Três voltas. / Seis clásicos. Tres vueltas.</p><div class="q" id="q"></div><p class="u" id="u"></p><p id="n"></p></div>
+<p class="no" style="text-align:center;color:#5a3a22;font-weight:600">Independent concept. Not affiliated with Roddertown. / Conceito independente. Sem vínculo com o Roddertown. / Concepto independiente. Sin vínculo con Roddertown.</p>
 <script type="module">
 import { qrSvg } from './src/qr.js';
 const local = /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.host) || location.protocol === 'file:'; let url = local ? null : new URL('./', location.href).href;
 if (local) try { url = (await (await fetch('lan.json')).json()).url; } catch { /* not started with serve.py */ }
 const $ = id => document.getElementById(id);
-if (url) { $('q').innerHTML = qrSvg(url); $('u').textContent = url; $('n').textContent = /^http:\/\/(10|192|172)\./.test(url) ? 'Phone and computer must be on the same Wi-Fi. / Celular e computador no mesmo Wi-Fi.' : ''; } else { $('q').remove(); $('h').textContent = 'No address a phone can reach yet'; $('p').textContent = 'Start the preview with serve.py while connected to Wi-Fi, then open this page again.'; }
+if (url) { $('q').innerHTML = qrSvg(url); $('u').textContent = url; $('n').textContent = /^http:\/\/(10|192|172)\./.test(url) ? 'Phone and computer must be on the same Wi-Fi. / Celular e computador no mesmo Wi-Fi. / Celular y computadora en la misma red Wi-Fi.' : ''; } else { $('q').remove(); $('h').textContent = 'No address a phone can reach yet'; $('p').textContent = 'Start the preview with serve.py while connected to Wi-Fi, then open this page again.'; }
 </script>
 </body>
 </html>

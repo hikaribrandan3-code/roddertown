@@ -1,5 +1,5 @@
 // Offline after the first visit: files are served from the cache first and refreshed in the background.
-const C = 'rgp-touch-20261226'; const CORE = ['./', 'index.html', 'css/game.css', 'assets/track.json', 'assets/world/low.webp', 'assets/world/occ.json', 'assets/world/occ.webp', 'assets/fx.webp', 'assets/files.json'];
+const C = 'rgp-es-20261226'; const CORE = ['./', 'index.html', 'css/game.css', 'assets/track.json', 'assets/world/low.webp', 'assets/world/occ.json', 'assets/world/occ.webp', 'assets/fx.webp', 'assets/files.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(async k => { const old = k.filter(n => n.startsWith('rgp-') && n !== C); await Promise.all(old.map(n => caches.delete(n))); await self.clients.claim(); if (old.length) renew(); }).then(rest)));
 // a returning phone opened the old game from its cache: show it the new one straight away. Not awaited, the page load itself waits for this worker

@@ -1,0 +1,13 @@
+{
+ "headers": [
+  {
+   "source": "/(.*)\\.(webp|png|mp4|mp3|ttf|woff2|bin)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=604800"
+    }
+   ]
+  }
+ ]
+}
