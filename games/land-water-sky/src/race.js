@@ -2,7 +2,7 @@
 import { Track, clamp, wrapA, AIR } from './map.js';
 import { Car, collide } from './physics.js';
 import { Driver } from './ai.js'; import { Assist } from './assist.js';
-import { CARS, CAR_IDS, LAPS, LEVELS, PICK, SEGMENTS } from './config.js';
+import { PLAYER, CARS, CAR_IDS, LAPS, LEVELS, PICK, SEGMENTS } from './config.js';
 
 export class Race {
   /** opts: {player:'marazul'|null, mode:'race'|'trial', level, laps, seed, ghost} — player null = attract mode */
@@ -11,7 +11,7 @@ export class Race {
     this.t = 0; this.clock = -3.6; this.state = 'count'; this.ev = []; this.zones = []; this.order = []; this.caps = this.tr.caps.map((c, i) => ({ ...c, t: 0, i })); this.rocket = null; this.finishers = 0;
     const others = CAR_IDS.filter(c => c !== opts.player); this.shuffle(others);
     const ids = this.mode === 'trial' ? [opts.player] : [...others.slice(0, 5), opts.player || others[5]];
-    this.cars = ids.map((id, i) => new Car(id, CARS[id], i)); this.player = opts.player ? this.cars[ids.length - 1] : null;
+    this.cars = ids.map((id, i) => new Car(id, CARS[id], i)); this.player = opts.player ? this.cars[ids.length - 1] : null; if (this.player) this.player.tune = PLAYER;
     const lv = LEVELS[opts.level] || LEVELS.race;
     // the grid: player starts 4th so there is someone to chase and someone to escape
     const slots = this.mode === 'trial' ? [0] : [0, 1, 2, 4, 5, 3];

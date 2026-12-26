@@ -2,7 +2,7 @@
 import { Track, clamp, wrapA } from './track.js';
 import { Car, collide } from './physics.js';
 import { Driver } from './ai.js'; import { Assist } from './assist.js';
-import { CARS, CAR_IDS, LAPS, LEVELS, PICK, SEGMENTS } from './config.js';
+import { PLAYER, CARS, CAR_IDS, LAPS, LEVELS, PICK, SEGMENTS } from './config.js';
 
 export class Race {
   /** opts: {player:'marazul'|null, mode:'race'|'trial', level, laps, seed, ghost} — player null = attract mode */
@@ -11,7 +11,7 @@ export class Race {
     this.t = 0; this.clock = -3.6; this.state = 'count'; this.ev = []; this.zones = []; this.order = []; this.caps = this.tr.caps.map((c, i) => ({ ...c, t: 0, i })); this.rocket = null; this.finishers = 0;
     const others = CAR_IDS.filter(c => c !== opts.player); this.shuffle(others);
     const ids = this.mode === 'trial' ? [opts.player] : [...others.slice(0, 5), opts.player || others[5]];
-    this.cars = ids.map((id, i) => new Car(id, CARS[id], i)); this.player = opts.player ? this.cars[ids.length - 1] : null;
+    this.cars = ids.map((id, i) => new Car(id, CARS[id], i)); this.player = opts.player ? this.cars[ids.length - 1] : null; if (this.player) this.player.tune = PLAYER;
     const lv = LEVELS[opts.level] || LEVELS.race;
     // the grid: player starts 4th so there is someone to chase and someone to escape
     const slots = this.mode === 'trial' ? [0] : [0, 1, 2, 4, 5, 3];
@@ -37,7 +37,7 @@ export class Race {
     const lead = this.player && !this.player.done ? this.score(this.player) : this.score(this.order[0]);
     for (const c of this.cars) {
       if (c.ai) { const w = this.player ? this.want[c.idx] * Math.min(1, Math.max(0, this.clock) / 18) : 0, g = lead + w - this.score(c), m = clamp(g / 50, -1, 1); let k = 1 + m * this.band; if (this.player) { c.adj = clamp((c.adj ?? 1) + m * dt * .17, 1 - this.wait, 1 + this.band); k = clamp(c.adj + m * .16, 1 - this.wait, 1 + this.band); } c.ai.drive(dt, this.cars, k); if (this.state === 'count') { c.in.gas = 0; } }
-      else if (this.assist && !this.o.raw) this.assist.apply(this.o.auto);
+      else if (this.assist && !this.o.raw) this.assist.apply(this.o.auto, this.o.thumb);
       c.step(dt, this.tr, live);
     }
     for (let k = 0; k < 2; k++) for (let i = 0; i < this.cars.length; i++) for (let j = i + 1; j < this.cars.length; j++) collide(this.cars[i], this.cars[j]);

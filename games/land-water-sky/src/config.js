@@ -10,6 +10,9 @@ export const CARS = {
   pipoca:    { year: 76, driver: 'tati',  top: 33.0, acc: 16.0, turn: 2.06, grip: 8.0, drift: 1.05, mass: 0.85, home: [.995, 1, 1.01, 1], bars: [3, 4, 4, 4], colors: ['#f6b92c', '#7cc5b0', '#f07f5a', '#9fb7dd'] },
   jatoba:    { year: 51, driver: 'juca',  top: 33.2, acc: 14.6, turn: 1.90, grip: 7.8, drift: 1.02, mass: 1.35, offroad: 0.45, home: [.99, 1.03, 1, .98], bars: [2, 5, 3, 3], colors: ['#3f7a47', '#b4472f', '#4a88a8', '#d9a441'] },
 };
+// how the player's car behaves on wheels and hull; rivals keep the plain model and wings are untouched.
+// turnIn: steering response. ease: seconds to slide in and out of a drift. hold/lean: drift yaw at rest and what the wheel adds. grip: share of grip kept while sliding
+export const PLAYER = { turnIn: 7.2, ease: .30, hold: .84, lean: .78, grip: .50 };
 export const CAR_IDS = Object.keys(CARS);
 /** what the picker shows, 0..1, taken from the very numbers above and stretched so small differences can be seen */
 export const STATS = Object.fromEntries(Object.entries({ speed: c => c.top, accel: c => c.acc, handling: c => c.turn * c.grip, weight: c => c.mass, road: c => c.home[0], trail: c => c.home[1], water: c => c.home[2], air: c => c.home[3] }).map(([k, f]) => { const v = Object.values(CARS).map(f), a = Math.min(...v), b = Math.max(...v); return [k, id => .36 + .62 * (f(CARS[id]) - a) / (b - a)]; }));

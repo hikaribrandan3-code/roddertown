@@ -9,6 +9,8 @@ export const CARS = {
   pipoca:    { year: 76, driver: 'tati',  top: 25.38, acc: 13.5, turn: 2.80, grip: 9.6, drift: 1.05, mass: 0.85, bars: [2, 4, 5, 3], colors: ['#f6b92c', '#7cc5b0', '#f07f5a', '#9fb7dd'] },
   jatoba:    { year: 51, driver: 'juca',  top: 25.85, acc: 12.3, turn: 2.46, grip: 9.2, drift: 1.02, mass: 1.35, offroad: 0.45, bars: [3, 4, 4, 3], colors: ['#3f7a47', '#b4472f', '#4a88a8', '#d9a441'] },
 };
+// how the player's car drifts; rivals keep the plain model. ease: seconds to slide in and out. hold/lean: drift yaw at rest and what the wheel adds. grip: share of grip kept while sliding
+export const PLAYER = { ease: .26, hold: .84, lean: .84, grip: .50 };
 export const CAR_IDS = Object.keys(CARS);
 // rival pace multipliers, best rival first
 // pace: each rival's own best. want: where they like to sit relative to the player (metres). band / wait: how hard they push / ease off to get there.

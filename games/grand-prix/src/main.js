@@ -24,7 +24,7 @@ const show = v => { hud.hidden = !v; ctl.hidden = v !== 'play' || !input.touch; 
 
 // ---------------------------------------------------------------- race setup
 async function start(mode = G.mode) {
-  G.mode = mode; G.seed++; const lv = store.get('level', 'race'), id = pick.id, race = new Race(tr, { player: id, mode, level: lv, laps: LAPS, seed: G.seed, get auto() { return autoGas(); } }); for (const c of race.cars) c.ci = c.isPlayer ? ciOf(id) : 0; try { await prep(race, true); } catch { try { race.player.ci = 0; await prep(race, true); } catch { ui.toast(t('net')); return; } }
+  G.mode = mode; G.seed++; const lv = store.get('level', 'race'), id = pick.id, race = new Race(tr, { player: id, mode, level: lv, laps: LAPS, seed: G.seed, get auto() { return autoGas(); }, get thumb() { return input.touch; } }); for (const c of race.cars) c.ci = c.isPlayer ? ciOf(id) : 0; try { await prep(race, true); } catch { try { race.player.ci = 0; await prep(race, true); } catch { ui.toast(t('net')); return; } }
   G.race = race; G.ghost = null; G.rec = []; G.recN = 0; if (mode === 'trial') { const g = store.get('ghost'); if (g && CARS[g.car]) { G.ghost = g; ren.loadCar(g.car, g.ci); } }
   G.acc = 0; G.hold = 0; G.overT = 0; G.lapRec = false; G.first = !store.get('races') && !store.get('hinted'); ren.fx.clear(); ren.skidPrev.clear(); ren.cam.ready = false; input.release(); input.on = true; ui.hide(); layout(); setHud(true); G.state = 'race'; show('play'); snd.music('race'); snd.tempo(1); snd.duck(1); snd.engine(true); hints(); fullscreen(); wake(true);
 }

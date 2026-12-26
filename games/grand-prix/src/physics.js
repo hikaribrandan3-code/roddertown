@@ -11,7 +11,7 @@ export class Car {
     this.place(0, 0, 0);
   }
   place(x, y, a) {
-    Object.assign(this, { x, y, a, px: x, py: y, pa: a, vx: 0, vy: 0, yaw: 0, st: 0, drift: 0, driftT: 0, charge: 0, meter: 0, boostT: 0, slowT: 0, gripT: 0, bubbleT: 0, ghostT: 0, spin: 0, hop: 0, surf: 'road', vf: 0, vl: 0, slip: 0, boostHeld: false, stuck: 0, bumpT: 0 }); this.near.i = -1;
+    Object.assign(this, { x, y, a, px: x, py: y, pa: a, vx: 0, vy: 0, yaw: 0, st: 0, drift: 0, driftT: 0, slide: 0, side: 0, opp: 0, charge: 0, meter: 0, boostT: 0, slowT: 0, gripT: 0, bubbleT: 0, ghostT: 0, spin: 0, hop: 0, surf: 'road', vf: 0, vl: 0, slip: 0, boostHeld: false, stuck: 0, bumpT: 0 }); this.near.i = -1;
   }
   fire(t, kind) { if (t > this.boostT) this.boostT = t; this.ev.push(kind || 'boost'); }
   step(dt, tr, live = true) {
@@ -36,13 +36,17 @@ export class Car {
     // --- steering + drift
     const want = clamp(I.steer, -1, 1); this.st += (want - this.st) * Math.min(1, dt * (Math.abs(want) < Math.abs(this.st) ? 16 : 11));
     if (!this.drift && live && I.drift && Math.abs(want) > .22 && vf > 9.5) { this.drift = Math.sign(want); this.driftT = 0; this.charge = 0; this.hop = .22; this.ev.push('drift'); }
-    if (this.drift && (!I.drift || vf < 7 || !live)) {
+    // steering firmly the other way for a moment lets go of the slide, so holding Drift through an S-bend swings the car across
+    this.opp = this.tune && this.drift && want * this.drift < -.45 ? this.opp + dt : 0; const swing = this.opp > .22;
+    if (this.drift && (!I.drift || vf < 7 || !live || swing)) {
       if (this.charge >= .5 && live) this.fire(this.charge >= 1 ? 1.05 : .6, this.charge >= 1 ? 'mini2' : 'mini1');
       this.drift = 0; this.charge = 0;
     }
     const low = clamp(sp / 6.5, 0, 1) * Math.sign(vf || 1), hi = 1 - .34 * clamp(sp / c.top, 0, 1.2); let yaw = this.st * c.turn * low * hi, g = c.grip * grip;
+    // the player's car leans into a drift and settles out of it; rivals switch at once
+    const T = this.tune; if (T) { if (this.drift) this.side = this.drift; this.slide = clamp(this.slide + (this.drift ? dt : -dt) / T.ease, 0, 1); const k = this.slide * this.slide * (3 - 2 * this.slide); if (k > 0) { yaw += (this.side * (T.hold + T.lean * this.st * this.side) * c.turn * .60 * c.drift * low - yaw) * k; g *= 1 - (1 - T.grip) * k; } }
     if (this.drift) {
-      this.driftT += dt; const into = this.st * this.drift; yaw = this.drift * (1.02 + .98 * into) * c.turn * .60 * c.drift * low; g *= .30; vf -= vf * .085 * dt;
+      this.driftT += dt; const into = this.st * this.drift; if (!T) { yaw = this.drift * (1.02 + .98 * into) * c.turn * .60 * c.drift * low; g *= .30; } vf -= vf * .085 * dt;
       const was = this.charge; this.charge = Math.min(1.2, this.charge + dt * (.42 + .42 * Math.max(0, into)) * c.drift); if (was < .5 && this.charge >= .5 || was < 1 && this.charge >= 1) this.ev.push('charge');
       this.meter = Math.min(1, this.meter + dt * .17 * c.drift);
     }
